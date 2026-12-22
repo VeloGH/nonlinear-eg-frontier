@@ -1,0 +1,935 @@
+\documentclass[11pt]{article}
+
+\usepackage[top=0.9in,bottom=0.9in,left=0.95in,right=0.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{placeins}
+\usepackage[hidelinks]{hyperref}
+
+\emergencystretch=1.5em
+\newcommand{\us}{\_\allowbreak}
+
+\hypersetup{
+  pdftitle={No Superlinear Acceleration for Unanchored Extragradient on Nonlinear Saddle-Point and Cocoercive Problems: Universal Impossibility via Chained Catapults},
+  pdfauthor={VeloGH},
+  pdfsubject={Optimization, Monotone Operators, Extragradient, Performance Estimation}
+}
+
+% Theorem environments
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+% Macros
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\ip}[2]{\langle #1, #2 \rangle}
+\newcommand{\norm}[1]{\|#1\|}
+\newcommand{\Vlin}{\mathcal{V}_{\mathrm{lin}}}
+\newcommand{\Vcocolin}{\mathcal{V}_{\mathrm{coco\text{-}lin}}}
+\newcommand{\Vpep}{\mathcal{V}_{\mathrm{PEP\text{-}mono\text{-}1Lip}}}
+\newcommand{\Vmono}{\mathcal{V}_{\mathrm{mono\text{-}1Lip}}}
+\newcommand{\Vcoco}{\mathcal{V}_{\mathrm{coco}}}
+\newcommand{\Otilde}{\widetilde{O}}
+\newcommand{\Omegatilde}{\widetilde{\Omega}}
+
+\title{\vspace{-1.4em}\bfseries No Superlinear Acceleration for Unanchored Extragradient on Nonlinear Saddle-Point and Cocoercive Problems:\\Universal Impossibility via Chained Catapults}
+\author{VeloGH}
+\date{\vspace{-1.6em}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Long-step schedules such as Silver stepsizes achieve $O(T^{-\log_2(1+\sqrt{2})}) \approx O(T^{-1.2716})$ acceleration for gradient descent on general smooth convex minimization, and recent spectral schedules---Mellin-hedged Extragradient ($O(T^{-4/3})$) and Hurwitz-Reflected Extragradient ($O(T^{-2})$)---achieve strict superlinear acceleration for unanchored Extragradient (EG) on linear skew-symmetric saddle-point games. We prove that this superlinear speedup is fundamentally a linear phenomenon and collapses completely under nonlinearity. Specifically, for arbitrary horizon-$T$ unanchored Extragradient schedules without Halpern anchoring or momentum:
+\begin{enumerate}[leftmargin=1.4em,itemsep=1pt,topsep=3pt]
+  \item \textbf{Skew-Symmetric and Native $1$-Cocoercive Spectral Constraints (Theorem~\ref{thm:linear_pj} \& Proposition~\ref{prop:coco_spectral}).} For all real unequal schedules $(\alpha_t, \beta_t) \in \R^{2T}$, the skew-symmetric risk satisfies $\Vlin(\alpha,\beta) \ge [4\max(1/2, S)]^{-1}$ with $S = \sum_t \max(0, \beta_t(2\alpha_t - \beta_t))$, together with the exact Poisson--Jensen identity $\int_0^\infty \omega^{-2}\log|1 - i\beta\omega - \alpha\beta\omega^2|^2\,d\omega = \pi|\beta|$ ($\alpha\beta \ge 0$), a universal $\ell_1$-budget $\sum_{|\beta_t|\le T/\log T} |\beta_t| \le 10T$, and exact tail-energy dominance $\Vlin(h) \ge [4\binom{M+2}{2}\max(1/2, T_M)]^{-1}$. Independently---without any reduction from $\Vcoco$ to $\Vlin$---we develop a \emph{native $1$-cocoercive spectral theory}: $\Vcocolin(h) \ge [4\max(1/2, S_{\mathrm{coco}})]^{-1}$ with $S_{\mathrm{coco}} = \sum_t(2h_t + h_t^2)$, an exact half-plane Poisson--Jensen identity $\Psi_R(h)$ on $\lambda(u) = (1+iu)^{-1}$ yielding $\sum_{h_t \le T/\log T} h_t \le 25T$ whenever $\Vcoco(h) \le 1$, and a native $1$-cocoercive tail-energy dominance bound avoiding the isolated root at $(h,\omega)=(2,1/2)$.
+  \item \textbf{Unconditional Pairwise Monotone $1$-Lipschitz Impossibility (Theorem~\ref{thm:pi2_pep}).} For \emph{every} nonnegative equal-stepsize schedule $h \in \R_{\ge 0}^T$, the monotone $1$-Lipschitz Performance Estimation Problem (PEP) satisfies $\Vpep(h) = \Omega(T^{-1} (\log T)^{-3})$, constructed via an exact $\pi/2$-angle chained catapult in $\R^{2M+2}$ that explodes Mellin $r=1$ to $\|F(z_T)\|^2 = 2.56 \times 10^6$ at $T=4096$ ($7.84 \times 10^{10}\times$ above its linear bound).
+  \item \textbf{Global $1$-Cocoercive and Monotone $1$-Lipschitz Impossibility via Kirszbraun's Theorem (Theorem~\ref{thm:kirszbraun} \& Corollary~\ref{cor:power_law}).} Via exact all-pairs $1$-cocoercivity and Kirszbraun's theorem, we construct \emph{globally} $1$-cocoercive operators on $\R^{2M+2}$ proving: (a) unconditional lower bounds $\Vmono(h) = \Omega(T^{-4/3}(\log T)^{-8/3})$ and $\Vcoco(h) = \Omega(T^{-4/3}(\log T)^{-17/3})$ for \emph{all} $h \in \R_{\ge 0}^T$ via a zero-deficit ($\mu = 1.05/h$) chained catapult; (b) sharp lower bounds $\Vmono(h) = \Omega(T^{-1}(\log T)^{-3})$ and $\Vcoco(h) = \Omega(T^{-1}(\log T)^{-6})$ for all quadratically regular schedules via a full-$H^2$ strictly $1$-cocoercive catapult; and (c) asymptotic global $1$-cocoercive divergence $\Vcoco(h) = \Omega(T^2) \to \infty$ for power-law schedules including Mellin $r=1$ (bit-reversal) and Silver stepsizes.
+  \item \textbf{Explicit Closed-Form $C^{1,1}$ Global Convex--Concave Saddle and 1D Blowup (Theorem~\ref{thm:explicit_saddle}).} An explicit closed-form $C^{1,1}$ globally convex--concave saddle $\Phi(x,y)$ in $\R^{2M+2}$ with alternating disjoint Huber-clipped hinges ($F_\Phi(0)=0$) breaks Mellin $r=1$ by $472.9\times$ at $T=2048$ and explodes clustered long-step schedules to $>10^{14}$ at $T=5000$, while a 1D $1$-smooth convex asymmetric quadratic explodes Hurwitz-Reflected EAG to $2.87 \times 10^5$ at $T=512$.
+\end{enumerate}
+All core algebraic, geometric, and spectral inequalities (46 theorems across Sections~1--8, 64 total declarations) are machine-checked in Lean~4 with zero \texttt{sorry} and zero custom axioms, and all numerical bounds and adversarial fuzz suites pass 109/109 deterministic checks.
+\end{abstract}
+
+\newpage
+\tableofcontents
+\newpage
+
+% ==============================================================================
+\section{Introduction}
+% ==============================================================================
+
+A remarkable discovery in first-order optimization is that carefully chosen non-monotonic \emph{long stepsizes} exceeding the classical stability limit $h = 1/L$ can strictly accelerate gradient descent without adding momentum or anchoring. For $L$-smooth convex minimization, Altschuler and Parrilo~\cite{altschuler2023a,altschuler2023b} and Grimmer, Shu, and Wang~\cite{grimmer2023,grimmer2024} proved that recursive \emph{Silver} stepsize schedules achieve $O(T^{-\log_2(1+\sqrt{2})}) \approx O(T^{-1.2716})$ convergence on \emph{all} nonlinear $L$-smooth convex functions, strictly breaking the classical $O(T^{-1})$ barrier of constant-stepsize gradient descent.
+
+A natural and fundamental question follows immediately for min--max optimization and monotone variational inequalities:
+\begin{quote}\itshape
+Can non-monotonic stepsize schedules similarly accelerate unanchored Extragradient (EG) beyond the classical $O(T^{-1})$ squared-gradient rate on general nonlinear monotone $L$-Lipschitz (or $1/L$-cocoercive) operators?
+\end{quote}
+
+On \emph{linear} skew-symmetric saddle-point games $F(z) = \omega J z$, the answer is emphatically \emph{yes}. Recent spectral constructions using Mellin stepsize hedging~\cite{mellin2026} achieve $\Vlin(h) = O(T^{-4/3})$ with equal positive stepsizes ($\alpha_t = \beta_t = h_t > 0$ following a heavy tail $h_{(k)} \sim (T/k)^{2/3}$), and Hurwitz-Reflected Extragradient achieves the optimal $\Vlin(\alpha,\beta) = O(T^{-2})$ rate using unequal stepsizes with $\alpha_{\max} = \Theta(T^2)$. In stark contrast, classical Korpelevich Extragradient~\cite{korpelevich1976} with constant stepsize $h_t \equiv h \in (0, 1/L)$ satisfies the tight last-iterate rate $\|F(z_T)\|^2 = \Theta(T^{-1})$ on nonlinear monotone $L$-Lipschitz operators~\cite{golowich2020,gorbunov2022}, while optimal $O(T^{-2})$ nonlinear rates are known only for \emph{anchored} methods such as Extra Anchored Gradient (EAG)~\cite{yoon2021} and Halpern iteration~\cite{diakonikolas2020,tran2021}.
+
+In this paper, we settle the nonlinear unanchored Extragradient question negatively across four progressively stronger operator classes---revealing a sharp structural separation between convex minimization (where Silver GD succeeds nonlinearly) and saddle-point / monotone operator problems (where unanchored EG cannot escape $\Omegatilde(T^{-1})$).
+
+\begin{table}[hb]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.24}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Method / Theorem} & \textbf{Linear Skew} & \textbf{Pairwise PEP} & \textbf{Global $1$-Coco.} & \textbf{Explicit $C^{1,1}$ Saddle} \\
+\midrule
+Constant EG ($h \le 1/L$) & $\Theta(T^{-1})$ & $\Theta(T^{-1})$ & $\Theta(T^{-1})$ & $\Theta(T^{-1})$ \\
+Silver GD (convex only) & --- & --- & $O(T^{-1.2716})$ & N/A (not skew) \\
+Mellin $r=1$ EG ($h_t > 0$) & $O(T^{-4/3})$ & Blows up ($2.56\!\times\!10^6$) & $\Omega(T^2)\!\to\!\infty$ (Cor.~\ref{cor:power_law}) & Breaks ($472.9\times$, $T\!=\!2048$) \\
+Hurwitz-Ref.\ EAG ($\alpha_t \neq \beta_t$) & $O(T^{-2})$ & Blows up & Blows up ($2.87\!\times\!10^5$, 1D) & Breaks ($55.2\times$, 2D) \\
+\midrule
+\textbf{Thm.~\ref{thm:pi2_pep} (All $h \in \R_{\ge 0}^T$)} & --- & $\Omega(T^{-1}\log^{-3} T)$ & --- & --- \\
+\textbf{Thm.~\ref{thm:kirszbraun}(a) (All $h \in \R_{\ge 0}^T$)} & --- & $\Omega(T^{-4/3}\log^{-8/3} T)$ & $\Omega(T^{-4/3}\log^{-17/3} T)$ & --- \\
+\textbf{Thm.~\ref{thm:kirszbraun}(b) (Quad.\ Reg.\ $h$)} & --- & $\Omega(T^{-1}\log^{-3} T)$ & $\Omega(T^{-1}\log^{-6} T)$ & --- \\
+\bottomrule
+\end{tabular}
+\caption{Summary of worst-case squared gradient norm $\|F(z_T)\|^2$ for unanchored Extragradient across operator classes. Superlinear linear speedups collapse under nonlinearity: every nonnegative equal-stepsize schedule faces an $\Omegatilde(T^{-1})$ barrier on pairwise monotone $1$-Lipschitz PEP, an unconditional $\Omegatilde(T^{-4/3})$ global barrier on both monotone $1$-Lipschitz and $1$-cocoercive operators, and an $\Omegatilde(T^{-1})$ global barrier on quadratically regular schedules (plus $\Omega(T^2)\to\infty$ global divergence for Mellin $r=1$ and Silver stepsizes).}
+\label{tab:overview}
+\end{table}
+
+\subsection{Why Silver Stepsizes Work for Gradient Descent but Fail for Extragradient}
+
+The core geometric mechanism behind our impossibility theorems is a \emph{rotational phase-mismatch catapult} unique to two-step lookahead methods. In gradient descent $z_{t+1} = z_t - h_t \nabla f(z_t)$ on convex functions, the potential $f(z_t) - f(z^*)$ interacts with the monotone gradient along a single query per step; even when $h_t \gg 1/L$ overshoots a high-curvature mode, subsequent short steps damp the overshoot while preserving a nonnegative quadratic Lyapunov functional across all nonlinear convex functions.
+
+In Extragradient, each step evaluates the operator \emph{twice}:
+\begin{equation}
+  w_t = z_t - \alpha_t F(z_t), \qquad z_{t+1} = z_t - \beta_t F(w_t).
+  \label{eq:eg}
+\end{equation}
+For equal stepsizes $\alpha_t = \beta_t = h_t$, the exact Korpelevich Lyapunov identity (Proposition~\ref{prop:korpelevich}, formally proved in Lean~4) reads:
+\begin{equation}
+\begin{aligned}
+  \norm{z_{t+1} - z^*}^2 &= \norm{z_t - z^*}^2 - 2 h_t \ip{w_t - z^*}{F(w_t)} \\
+  &\quad + h_t^2 \bigl(\norm{F(w_t) - F(z_t)}^2 - \norm{w_t - z_t}^2\bigr)
+  + h_t^2 (h_t^2 - 1) \norm{F(z_t)}^2.
+\end{aligned}
+  \label{eq:korpelevich_intro}
+\end{equation}
+When $h_t \le 1$ (normalized $L = 1$), every term on the right-hand side is nonpositive by monotonicity and $1$-Lipschitzness, forcing contraction $\norm{z_{t+1} - z^*}^2 \le \norm{z_t - z^*}^2$. The exact moment $h_t > 1$, however, the coefficient $h_t^2(h_t^2 - 1)$ flips strictly positive! An adversary operating in a fresh orthogonal 2D plane can inject a transverse impulse $F(w_t)$ satisfying $\ip{w_t}{F(w_t)} = 0$ and $\norm{F(w_t) - F(z_t)} = \norm{w_t - z_t} = h_t \norm{F(z_t)}$, converting the entire factor $h_t^2(h_t^2 - 1)\norm{F(z_t)}^2$ into \emph{genuine energy amplification} into the new plane. Chaining $M$ such orthogonal planes multiplies the iterate energy exponentially in $M$, destroying every long-step schedule whose tail energy $\sum h_t^2$ exceeds $\Otilde(T)$---precisely the tail energy required by Theorem~\ref{thm:linear_pj} and Proposition~\ref{prop:coco_spectral} to beat $O(T^{-1})$ even on linear rotations!
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{../figures/fig1_impossibility_landscape.png}
+  \caption{\textbf{(a)} Worst-case squared gradient norm $\|F(z_T)\|^2$ vs.\ horizon $T$: linear superlinear speedups of Mellin $r=1$ ($O(T^{-4/3})$) and Hurwitz-Reflected EAG ($O(T^{-2})$) collapse catastrophically under our nonlinear constructions, while all schedules face the $\Omegatilde(T^{-1})$ impossibility barrier. \textbf{(b)} Sharp single-step nonlinear threshold at $T = 24$ (6D Burer--Monteiro PEP): a single middle step $h_{T/2} = H$ remains flat up to $H = 1/L$ for monotone $1$-Lipschitz operators and identically $1.00\times$ linear up to $H = 2/L$ for global $1$-cocoercive operators, then breaks upward immediately past the threshold.}
+  \label{fig:landscape}
+\end{figure}
+
+\subsection{Contributions and Transparency of Proof Scope}
+
+To maintain complete mathematical clarity, we strictly separate our operator classes and never conflate skew-symmetric linear risk $\Vlin$ with $1$-cocoercive linear risk $\Vcocolin$:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Theorem~\ref{thm:linear_pj} \& Proposition~\ref{prop:coco_spectral} (Skew-Symmetric and Native $1$-Cocoercive Spectral Theories):} Theorem~\ref{thm:linear_pj} proves the universal skew-symmetric linear floor, exact Poisson--Jensen $\beta$-identity, universal $\ell_1$-budget for all real unequal schedules $(\alpha_t,\beta_t) \in \R^{2T}$, and exact finite-$T$ tail-energy dominance (Lemma~\ref{lem:tail_energy}). Because $\Vcoco(h)$ cannot in general be lower-bounded by $c\,\Vlin(h)$ (for instance, constant $h_t \equiv T^{-1/4}$ gives $\Vlin = \Omega(T^{-1/2})$ whereas $\Vcoco = O(T^{-3/4})$), Proposition~\ref{prop:coco_spectral} and Lemma~\ref{lem:coco_tail} establish an independent \emph{native $1$-cocoercive spectral theory} with exact floor $[4\max(1/2, S_{\mathrm{coco}})]^{-1}$ ($S_{\mathrm{coco}} = \sum(2h_t + h_t^2)$), an exact half-plane Poisson--Jensen identity $\Psi_R(h)$ on $\lambda(u) = (1+iu)^{-1}$, a native $\ell_1$-budget assuming only $\Vcoco(h) \le 1$, and a native tail-energy dominance lemma that avoids the isolated root at $(h,\omega) = (2, 1/2)$.
+  \item \textbf{Theorem~\ref{thm:pi2_pep} (Pairwise Monotone $1$-Lipschitz PEP):} Proves the unconditional $\Omega(T^{-1}(\log T)^{-3})$ lower bound for \emph{all} $h \in \R_{\ge 0}^T$ under pairwise monotone $1$-Lipschitz PEP interpolation constraints. Because pairwise monotone $1$-Lipschitz finite point sets do not automatically extend globally to $\R^d$~\cite{ryu2020}, we next construct globally $1$-cocoercive operators.
+  \item \textbf{Theorem~\ref{thm:kirszbraun} \& Corollary~\ref{cor:power_law} (Globally $1$-Cocoercive \& Monotone $1$-Lipschitz via Kirszbraun):} Because pairwise $1$-cocoercivity is equivalent to $1$-Lipschitzness of $N = I - 2F$ (Lean theorem \texttt{kirszbraun\us equivalence}), Kirszbraun's theorem~\cite{kirszbraun1934} guarantees exact \emph{global} $1$-cocoercive extensions on $\R^{2M+2}$. We prove complete all-pairs feasibility for both the Zero-Deficit catapult (Lemma~\ref{lem:zd_allpairs}) and the Full-$H^2$ catapult under an exact quadratic gap condition (Lemma~\ref{lem:fh_allpairs}), yielding unconditional global lower bounds $\Vmono(h) = \Omega(T^{-4/3}(\log T)^{-8/3})$ and $\Vcoco(h) = \Omega(T^{-4/3}(\log T)^{-17/3})$ for all $h \in \R_{\ge 0}^T$, sharp $\Omegatilde(T^{-1})$ global bounds for quadratically regular schedules, and asymptotic global divergence $\Vcoco(h) = \Omega(T^2) \to \infty$ for Mellin $r=1$ (bit-reversal) and Silver stepsizes.
+  \item \textbf{Theorem~\ref{thm:explicit_saddle} (Explicit Closed-Form $C^{1,1}$ Saddle \& 1D Convex Functions):} Gives completely explicit closed-form globally convex--concave $C^{1,1}$ saddle objectives $\Phi(x,y)$ and a 1D $1$-smooth convex function $f_\mu(x)$ breaking Mellin $r=1$ and Hurwitz-Reflected EAG without invoking any extension theorem.
+\end{itemize}
+Section~\ref{sec:frontier} examines the critical $h^{-2}$-tail boundary, provides a complete Lean~4 formal verification inventory (Table~\ref{tab:lean_scope}), and states three crisp open problems.
+
+% ==============================================================================
+\section{Problem Setup and Exact Korpelevich Phase Transition}
+\label{sec:setup}
+% ==============================================================================
+
+Normalize the Lipschitz constant to $L = 1$ and the initial distance to $\norm{z_0 - z^*} = 1$ with equilibrium $z^* = 0$ and $F(0) = 0$. Given horizon $T \ge 1$ and deterministic stepsize schedule $(\alpha_t, \beta_t)_{t=0}^{T-1} \in \R^{2T}$, unanchored Extragradient (EG) generates iterates $(z_t)_{t=0}^T$ and midpoints $(w_t)_{t=0}^{T-1}$ via~\eqref{eq:eg}. A schedule is \emph{equal-stepsize} if $\alpha_t = \beta_t = h_t$ for all $t$.
+
+We study five worst-case squared-gradient performance measures over initial points $\norm{z_0} \le 1$:
+\begin{align}
+  \Vlin(\alpha,\beta) &:= \sup_{\omega \in [0,1]} \norm{F_\omega(z_T)}^2, \qquad F_\omega(z) = \omega J z \text{ on } \R^2,\; J = \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}, \\
+  \Vcocolin(\alpha,\beta) &:= \sup_{\omega \in [0,1]} \norm{F_\omega^{\mathrm{coco}}(z_T)}^2, \qquad F_\omega^{\mathrm{coco}}(z) = \omega^2 z + \omega\sqrt{1-\omega^2}\, J z \text{ on } \R^2, \\
+  \Vcoco(\alpha,\beta) &:= \sup_{d \ge 1} \sup_{\substack{F:\R^d \to \R^d\text{ global }1\text{-coco.}\\ F(0)=0,\; \norm{z_0} \le 1}} \norm{F(z_T)}^2, \\
+  \Vmono(\alpha,\beta) &:= \sup_{d \ge 1} \sup_{\substack{F:\R^d \to \R^d\text{ global mono. }1\text{-Lip.}\\ F(0)=0,\; \norm{z_0} \le 1}} \norm{F(z_T)}^2, \\
+  \Vpep(\alpha,\beta) &:= \sup_{d \ge 1} \sup_{\substack{\{(X_i, G_i)\}_{i=0}^{2T+1}\text{ pairwise mono. }1\text{-Lip.}\\ (X_0,G_0)=(0,0),\; \norm{z_0} \le 1}} \norm{G_{2T+1}}^2,
+\end{align}
+where $F:\R^d \to \R^d$ is \emph{monotone $1$-Lipschitz} if $\ip{F(u)-F(v)}{u-v} \ge 0$ and $\norm{F(u)-F(v)} \le \norm{u-v}$ for all $u,v \in \R^d$, and \emph{$1$-cocoercive} if $\ip{F(u)-F(v)}{u-v} \ge \norm{F(u)-F(v)}^2$ for all $u,v \in \R^d$. By Cauchy--Schwarz, every $1$-cocoercive operator is monotone and $1$-Lipschitz, while $F_\omega^{\mathrm{coco}}$ ranges over the boundary of the $1$-cocoercive disk $|\lambda - 1/2| \le 1/2$. Thus
+\begin{equation}
+\begin{gathered}
+  \Vlin(\alpha,\beta) \le \Vmono(\alpha,\beta) \le \Vpep(\alpha,\beta), \\
+  \Vcocolin(\alpha,\beta) \le \Vcoco(\alpha,\beta) \le \Vmono(\alpha,\beta).
+\end{gathered}
+\end{equation}
+Note carefully that $\Vlin$ and $\Vcocolin$ are \emph{incomparable} in general: on small steps $h_t \equiv T^{-1/4}$, real radial dissipation gives $\Vcoco(h) = O(T^{-3/4}) \ll \Vlin(h) = \Omega(T^{-1/2})$, while on alternating schedules such as $(0.5, 0.5, 0.5, 1.5)^{\otimes T/4}$, $\Vlin(h)$ diverges exponentially whereas $\Vcocolin(h) = O(T^{-1})$. This is precisely why Section~\ref{sec:coco_spectral} develops a native $1$-cocoercive spectral theory rather than reducing $\Vcoco$ to $\Vlin$.
+
+On linear skew-symmetric rotations $F_\omega(z) = \omega J z$ (the gradient field of $\Phi(x,y) = \omega x y$), in complex coordinates each EG step multiplies $z_t$ by
+\begin{equation}
+  M_t(i\omega) := 1 - i \beta_t \omega - \alpha_t \beta_t \omega^2, \qquad
+  |M_t(i\omega)|^2 = (1 - \alpha_t\beta_t \omega^2)^2 + \beta_t^2 \omega^2,
+  \label{eq:eg_factor}
+\end{equation}
+so $\Vlin(\alpha,\beta) = \sup_{\omega \in [0,1]} \omega^2 \prod_{t=0}^{T-1} |M_t(i\omega)|^2$.
+
+\begin{proposition}[Exact Korpelevich Identity and Sharp Single-Step Phase Transition]
+\label{prop:korpelevich}
+Let $z \in \R^d$, $h \in \R$, $g = F(z)$, $w = z - h g$, $g_m = F(w)$, and $z_+ = z - h g_m$. Then identically:
+\begin{equation}
+  \norm{z_+}^2 = \norm{z}^2 - 2h\ip{w}{g_m} + h^2\bigl(\norm{g_m - g}^2 - \norm{w - z}^2\bigr) + h^2(h^2 - 1)\norm{g}^2.
+\end{equation}
+Consequently:
+\begin{enumerate}[leftmargin=1.5em,itemsep=1pt]
+  \item If $0 \le h \le 1$, $\ip{w}{g_m} \ge 0$, and $\norm{g_m - g} \le \norm{w - z}$, then $\norm{z_+}^2 \le \norm{z}^2$ (contraction).
+  \item If $h > 1$, $\ip{w}{g_m} = 0$, and $\norm{g_m - g} = \norm{w - z}$, then $\norm{z_+}^2 = \norm{z}^2 + h^2(h^2 - 1)\norm{g}^2$ (exact catapult expansion).
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Direct algebraic expansion of $\norm{z - h g_m}^2$ using $w - z = -h g$; formally machine-checked in Lean~4 (\texttt{korpelevich\us exact\us identity}, \texttt{korpelevich\us contraction\us le\us one}, \texttt{korpelevich\us expansion\us gt\us one}).
+\end{proof}
+
+Figure~\ref{fig:landscape}(b) numerically confirms this phase transition using 6D Burer--Monteiro PEP at $T = 24$ with a single enlarged middle step $h_{T/2} = H$ on a constant background:
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+  \item For \textbf{monotone $1$-Lipschitz} operators ($h_0 = 0.75$), $T \cdot V_{\mathrm{NL}}$ stays completely flat at $0.710$ for $H \in [0.75, 1.00]$ ($1.06\times$ to $1.09\times$ linear), then immediately breaks upward at $H = 1.15$ ($0.723$), $H = 1.35$ ($0.774$), $H = 1.60$ ($0.906$), and $H = 2.00$ ($1.268$, $2.29\times$ linear).
+  \item For \textbf{global $1$-cocoercive} operators ($h_0 = 0.50$), the nonlinear-to-linear ratio is identically $1.000\times$ across the entire range $H \in [1.00, 2.00]$, then jumps sharply past $H = 2/L$ to $1.27\times$ ($H = 2.5$), $3.03\times$ ($H = 3.0$), and $12.71\times$ ($H = 4.0$).
+\end{itemize}
+
+% ==============================================================================
+\section{Theorem 1: Skew-Symmetric and Native $1$-Cocoercive Spectral Constraints}
+\label{sec:theorem1}
+% ==============================================================================
+
+We establish two parallel, completely self-contained spectral theories: first on linear skew-symmetric rotations ($\Vlin$, governing $\Vmono$ and $\Vpep$), and second natively on boundary $1$-cocoercive rotations ($\Vcocolin$, governing $\Vcoco$ with zero reliance on $\Vlin$).
+
+\subsection{Skew-Symmetric Rotations: Energy Floor, Poisson--Jensen Identity, and Tail Dominance}
+
+\begin{theorem}[Universal Skew-Symmetric Floor, Exact Poisson--Jensen $\beta$-Identity, and $\ell_1$-Budget]
+\label{thm:linear_pj}
+Let $(\alpha_t, \beta_t)_{t=0}^{T-1} \in \R^{2T}$ be any real stepsize schedule (allowing unequal and negative stepsizes).
+\begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
+  \item \textbf{(Universal Linear-Rotation Energy Floor.)} Define $\gamma_t := \beta_t(2\alpha_t - \beta_t)$, $\gamma_t^+ := \max(0, \gamma_t)$, and $S := \sum_{t=0}^{T-1} \gamma_t^+$. Then
+  \begin{equation}
+    \Vlin(\alpha, \beta) \ge \frac{1}{4\max(1/2, S)}.
+    \label{eq:lin_floor}
+  \end{equation}
+  Moreover, $\gamma_t \le \alpha_t^2$ and $\gamma_t \le 2\alpha_t\beta_t$ for all $t$, and for equal stepsizes ($\alpha_t = \beta_t = h_t$) we have $S = \sum_{t=0}^{T-1} h_t^2$.
+
+  \item \textbf{(Exact Poisson--Jensen $\beta$-Identity.)} For every $(\alpha, \beta) \in \R^2$,
+  \begin{equation}
+    \int_0^\infty \frac{\log\bigl((1 - \alpha\beta\omega^2)^2 + \beta^2\omega^2\bigr)}{\omega^2}\,d\omega
+    = \begin{cases}
+      \pi |\beta| & \text{if } \alpha\beta \ge 0,\\[2pt]
+      \pi \sqrt{\beta^2 - 4\alpha\beta} > \pi|\beta| & \text{if } \alpha\beta < 0.
+    \end{cases}
+    \label{eq:poisson_jensen}
+  \end{equation}
+  Remarkably, for all $\alpha\beta \ge 0$, the integral depends \emph{only} on $|\beta|$ and is identically independent of the extrapolation step $\alpha$.
+
+  \item \textbf{(Universal $\ell_1$-Budget.)} For every $T \ge 4$, if $\Vlin(\alpha, \beta) \le 1$, then
+  \begin{equation}
+    \sum_{|\beta_t| \le T / \log T} |\beta_t| \le 10\,T.
+    \label{eq:l1_budget}
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\textbf{Part 1.} Expanding~\eqref{eq:eg_factor} with $u = \omega^2 \ge 0$ gives
+$|M_t(i\omega)|^2 = 1 - \gamma_t u + (\alpha_t\beta_t)^2 u^2 \ge 1 - \gamma_t^+ u$.
+Choose $u = \frac{1}{2\max(1/2, S)} \in (0, 1]$. Since $u S \le 1/2 < 1$, Weierstrass's product inequality yields
+$\prod_{t=0}^{T-1} |M_t(i\omega)|^2 \ge \prod_{t=0}^{T-1} (1 - \gamma_t^+ u) \ge 1 - S u \ge \frac{1}{2}$,
+so $\Vlin(\alpha,\beta) \ge u/2 = [4\max(1/2, S)]^{-1}$. The identities $\alpha^2 - \gamma = (\alpha-\beta)^2 \ge 0$ and $2\alpha\beta - \gamma = \beta^2 \ge 0$ are immediate. All steps of Part~1 are machine-checked in Lean~4 (\texttt{eg\us universal\us linear\us floor}).
+
+\textbf{Part 2.} Let $b = |\beta|$ and $p = \alpha\beta$. The case $b = 0, p = 0$ is trivial. For $b > 0$, factor $1 - i b\omega - p\omega^2 = (1 - i c_1\omega)(1 - i c_2\omega)$ with $c_1 + c_2 = b$ and $c_1 c_2 = p$.
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \emph{Real roots ($b^2 \ge 4p$):} Integration by parts gives $\int_0^\infty \omega^{-2}\log(1 + c^2\omega^2)\,d\omega = \pi|c|$ for every $c \in \R$. Thus the integral equals $\pi(|c_1| + |c_2|)$. If $p \ge 0$, then $c_1, c_2 \ge 0$ so $|c_1| + |c_2| = b$. If $p < 0$, then $c_1 > 0 > c_2$, so $|c_1| + |c_2| = c_1 - c_2 = \sqrt{b^2 - 4p} > b$.
+  \item \emph{Complex conjugate roots ($b^2 < 4p$):} Write $c_{1,2} = \sigma \pm i\tau$ with $\sigma = b/2 > 0$ and $\tau = \sqrt{p - b^2/4} > 0$. Combining $\omega > 0$ and $-\omega < 0$ and substituting $u = 1/x$ yields
+  \begin{align*}
+    \int_0^\infty \frac{\log|1 - ib\omega - p\omega^2|^2}{\omega^2}\,d\omega
+    &= \int_{-\infty}^\infty \frac{\log\bigl((1+\tau x)^2 + \sigma^2 x^2\bigr)}{x^2}\,dx \\
+    &= \lim_{R\to\infty} \int_{-R}^R \log\frac{(u+\tau)^2 + \sigma^2}{u^2}\,du.
+  \end{align*}
+  Shifting $v = u + \tau$ changes the boundary integral by $O(\tau^2/R) \to 0$ as $R \to \infty$, so the value is independent of $\tau$ and equals its $\tau = 0$ value: $2\int_0^\infty \omega^{-2}\log(1+\sigma^2\omega^2)\,d\omega = 2\pi\sigma = \pi b$.
+\end{itemize}
+
+\textbf{Part 3.} We prove that for \emph{every} $(\alpha, \beta) \in \R^2$ and every $\delta \in (0, 1]$,
+\begin{equation}
+  \int_\delta^1 \frac{\log|M(i\omega)|^2}{\omega^2}\,d\omega + 3\int_{1/2}^1 \log|M(i\omega)|^2\,d\omega
+  \ge \pi|\beta| - \min(\beta^2 \delta, \pi|\beta|) - 16.
+  \label{eq:single_factor_cancel}
+\end{equation}
+First assume $p = \alpha\beta \ge 0$, and let $J(p) := \int_0^\delta \omega^{-2}\log((1 - p\omega^2)^2 + \beta^2\omega^2)\,d\omega$. For $p > 0$, substituting $x = \omega\sqrt{p}$ with $A = \delta\sqrt{p}$ and $\eta = |\beta|/\sqrt{p}$ yields
+\[
+  J'(p) = -2\int_0^\delta \frac{1 - p\omega^2}{(1-p\omega^2)^2 + \beta^2\omega^2}\,d\omega
+        = -\frac{2}{\sqrt{p}} \int_0^A h(x)\,dx, \qquad h(x) := \frac{1 - x^2}{(1-x^2)^2 + \eta^2 x^2}.
+\]
+Under $x = 1/y$, $h(1/y)\,y^{-2} = -h(y)$, so if $A > 1$ then $\int_0^A h(x)\,dx = \int_0^{1/A} h(x)\,dx > 0$ (and if $A \le 1$, $\int_0^A h(x)\,dx > 0$ directly). Hence $J'(p) < 0$ for all $p > 0$, proving \emph{lower-tail monotonicity}:
+\begin{equation}
+  J(p) \le J(0) = \int_0^\delta \frac{\log(1 + \beta^2\omega^2)}{\omega^2}\,d\omega \le \min(\beta^2\delta, \pi|\beta|).
+  \label{eq:lower_tail_mono}
+\end{equation}
+Next, we bound $U(p,\beta) := \int_1^\infty \omega^{-2}\log|M(i\omega)|^2\,d\omega - 3\int_{1/2}^1 \log|M(i\omega)|^2\,d\omega$. Setting $u = 1/\omega$ in the first integral gives $I_{\mathrm{hi}} = 4 + \int_0^1 \log((u^2 - p)^2 + \beta^2 u^2)\,du \le 4 + 2\log 3 + 2\log K$ where $K := \max(|p|, |\beta|, 1)$. For $I_{\mathrm{mid}} := \int_{1/2}^1 \log((1 - p\omega^2)^2 + \beta^2\omega^2)\,d\omega$:
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+  \item If $|\beta| = K \ge 1$: $|M(i\omega)|^2 \ge K^2/4$ on $[1/2, 1]$, so $I_{\mathrm{mid}} \ge \log K - \log 2$ and $U \le 4 + \log 72 - \log K < 8.3$.
+  \item If $|p| = K \ge 1$: $|M(i\omega)|^2 \ge p^2(\omega^2 - 1/p)^2$ on $[1/2,1]$. Since $\int_{1/2}^1 \log((\omega^2 - c)^2)\,d\omega \ge -3\log 2 - 1$ for all $c \in [-1, 1]$, $I_{\mathrm{mid}} \ge \log K - 3\log 2 - 1$, giving $U \le 7 + 2\log 3 + 9\log 2 - \log K < 15.5 < 16$.
+  \item If $K = 1$: $|1 - p\omega^2| \ge 1 - \omega^2$ for $p \le 1$, giving $I_{\mathrm{mid}} \ge \log(3/4) - 1 > -1.3$ and $U \le 4 + 2\log 3 + 3.9 < 10.1 < 16$.
+\end{itemize}
+Subtracting~\eqref{eq:lower_tail_mono} and $U \le 16$ from~\eqref{eq:poisson_jensen} proves~\eqref{eq:single_factor_cancel} for all $p \ge 0$. If $p < 0$, then $|M(i\omega)|^2 \ge 1 + \beta^2\omega^2$ pointwise for all $\omega > 0$, so the left-hand side of~\eqref{eq:single_factor_cancel} is at least its $p = 0$ value.
+
+Finally, summing~\eqref{eq:single_factor_cancel} over $t = 0, \dots, T-1$ when $\Vlin(\alpha,\beta) \le 1$ (so $\log|P(i\omega)|^2 \le -2\log\omega$ on $(0, 1]$) gives
+\[
+  \sum_{t=0}^{T-1}\bigl(\pi|\beta_t| - \min(\beta_t^2\delta, \pi|\beta_t|) - 16\bigr)
+  \le \int_\delta^1 \frac{-2\log\omega}{\omega^2}\,d\omega + 3\int_{1/2}^1 (-2\log\omega)\,d\omega
+  \le \frac{2\log(1/\delta)}{\delta} + 3.
+\]
+Setting $\delta = \frac{\log T}{T} \in (0, 1/2]$ ($T \ge 4$), the right-hand side is at most $2T + 3$. Every step with $|\beta_t| \le T/\log T$ satisfies $\pi|\beta_t| - \beta_t^2\delta \ge (\pi - 1)|\beta_t| \ge 2|\beta_t|$, while steps with $|\beta_t| > T/\log T$ contribute $0$. Thus $2\sum_{|\beta_t| \le T/\log T} |\beta_t| \le 18T + 3 \le 20T$, yielding~\eqref{eq:l1_budget}.
+\end{proof}
+
+\begin{remark}[Sharpness of the Upper-Tail Constant]
+Our elementary proof gives $U(p,\beta) \le 16$ for all $(p,\beta) \in \R^2$. Numerical evaluation over 43 extreme pairs---including the sharp near-singular peak at $(p, \beta) = (1.9, 10^{-8})$---yields $\sup_{p,\beta} U(p,\beta) \approx 8.9233 < 16$ (Figure~\ref{fig:catapults}(b) illustrates the exact Poisson--Jensen identity across aspect ratios $\alpha/\beta \in [1/30, 10^4]$).
+\end{remark}
+
+\begin{lemma}[Skew-Symmetric Tail-Energy Dominance Lemma]
+\label{lem:tail_energy}
+Let $h \in \R^T$ be any real equal-stepsize schedule sorted as $|h_{(1)}| \ge |h_{(2)}| \ge \dots \ge |h_{(T)}|$. Fix any integer $M \in \{0, 1, \dots, T\}$ such that $|h_{(M)}| \ge \sqrt{3}$ (vacuously true when $M = 0$), and define $T_M := \sum_{k = M+1}^T h_{(k)}^2$ and $M_M := \max(1/2, T_M)$. Then
+\begin{equation}
+  \Vlin(h) \ge \frac{1}{4 \binom{M+2}{2} M_M}.
+  \label{eq:tail_dom}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For equal stepsizes, $|M_t(i\omega)|^2 = Q_1(h_t^2 \omega^2)$ where $Q_1(x) := 1 - x + x^2$ satisfies: (i) $Q_1(x) \ge \frac{1}{2}x^2$ for all $x$; (ii) $Q_1(x) \ge 7$ for all $x \ge 3$ (Lean theorems \texttt{q1\us ge\us half\us sq\us plus\us one}, \texttt{q1\us ge\us seven\us of\us ge\us three}); and (iii) $Q_1(x) \ge e^{-x}$ for all $x \ge 0$, since $\frac{d}{dx}(\log Q_1(x) + x) = \frac{x(1+x)}{1-x+x^2} \ge 0$.
+
+If $M = 0$,~\eqref{eq:tail_dom} is Theorem~\ref{thm:linear_pj}(1). For $M \ge 1$, assume for contradiction that $\Vlin(h) < [4 \binom{M+2}{2} M_M]^{-1}$. Set $T_j := \sum_{k > j} h_{(k)}^2$ and $M_j := \max(1/2, T_j)$. We prove by downward induction on $j = M, \dots, 0$ that $M_j \le M_M \prod_{r = j+1}^{M} (1 + \frac{2}{r}) \le \binom{M+2}{2} M_M$. At step $j \in \{1, \dots, M\}$, suppose to the contrary that $h_{(j)}^2 \ge \frac{2 M_j}{j}$ (while $h_{(j)}^2 \ge h_{(M)}^2 \ge 3$):
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+  \item At $\omega_1^2 = \frac{1}{2 M_j} \in (0, 1]$: $\Vlin(h) \ge \frac{e^{-1/2}}{2 M_j} \cdot \frac{h_{(j)}^{4j}}{8^j M_j^{2j}}$.
+  \item At $\omega_2^2 = \frac{3}{h_{(j)}^2} \in (0, 1]$: since $T_j\omega_2^2 \le \frac{3}{2}j$, $\Vlin(h) \ge \frac{3}{h_{(j)}^2} (7 e^{-3/2})^j$.
+\end{itemize}
+Multiplying the first bound by the $(2j)$-th power of the second cancels $h_{(j)}^{4j}$ identically:
+\[
+  \Vlin(h)^{2j+1} \ge \frac{e^{-1/2}}{2 M_j^{2j+1}} \cdot \left(\frac{9}{8}\right)^j \cdot \left(\frac{7}{e^{3/2}}\right)^{2j^2},
+\]
+yielding $\Vlin(h) > \frac{1}{2 M_j} \ge [2\binom{M+2}{2} M_M]^{-1}$ for all $j \ge 1$, a contradiction. Thus $h_{(j)}^2 < \frac{2 M_j}{j}$, giving $M_{j-1} \le (1 + \frac{2}{j}) M_j$. At $j = 0$, Theorem~\ref{thm:linear_pj}(1) yields $\Vlin(h) \ge \frac{1}{4 M_0} \ge [4\binom{M+2}{2} M_M]^{-1}$, a contradiction.
+\end{proof}
+
+\subsection{Native $1$-Cocoercive Spectral Theory}
+\label{sec:coco_spectral}
+
+As noted in Section~\ref{sec:setup}, $\Vcoco(h)$ cannot be lower-bounded by $c\,\Vlin(h)$: on constant $h_t \equiv T^{-1/4}$, real radial dissipation yields $\Vcoco(h) \le 2 T^{-3/4} \ll \Vlin(h) = \Omega(T^{-1/2})$, while on $(0.5,0.5,0.5,1.5)^{\otimes T/4}$, $\Vlin(h) \to \infty$ exponentially whereas $\Vcocolin(h) = O(T^{-1})$. Furthermore, on boundary $1$-cocoercive rotations $F_\omega^{\mathrm{coco}}(z) = \omega^2 z + \omega\sqrt{1-\omega^2}\,J z$, the single-step factor vanishes identically at the isolated point $(h, \omega) = (2, 1/2)$ ($h F_\omega^{\mathrm{coco}} = e^{i\pi/3}$). We now derive a completely native $1$-cocoercive spectral theory directly on $\Vcocolin(h)$ that overcomes all three obstacles.
+
+\begin{proposition}[Native $1$-Cocoercive Floor, Exact Half-Plane Poisson--Jensen Identity, and $\ell_1$-Budget]
+\label{prop:coco_spectral}
+Let $h \in \R_{\ge 0}^T$ be any nonnegative equal-stepsize schedule.
+\begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
+  \item \textbf{(Universal Native $1$-Cocoercive Floor.)} On $F_\omega^{\mathrm{coco}}(z) = \omega^2 z + \omega\sqrt{1-\omega^2}\,J z$ with $u = \omega^2 \in [0, 1]$, each EG step has exact squared modulus
+  \begin{equation}
+    |M_{\mathrm{coco}}(h, \omega)|^2 := |1 - h F_\omega^{\mathrm{coco}} + h^2 (F_\omega^{\mathrm{coco}})^2|^2
+    = 1 - (2h + h^2) u + h^2\bigl((h - 1)^2 + 3\bigr) u^2.
+    \label{eq:coco_modsq}
+  \end{equation}
+  Setting $S_{\mathrm{coco}} := \sum_{t=0}^{T-1} (2 h_t + h_t^2)$, we have
+  \begin{equation}
+    \Vcoco(h) \ge \Vcocolin(h) \ge \frac{1}{4\max(1/2, S_{\mathrm{coco}})}.
+    \label{eq:coco_floor}
+  \end{equation}
+  In particular, for $h_t \equiv T^{-1/4}$, $S_{\mathrm{coco}} = 2 T^{3/4} + T^{1/2}$, matching the upper bound $O(T^{-3/4})$ tightly.
+
+  \item \textbf{(Exact Half-Plane $1$-Cocoercive Poisson--Jensen Identity.)} Parameterizing the boundary of the $1$-cocoercive disk $|\lambda - 1/2| \le 1/2$ by $\lambda(u) = (1 + i u)^{-1}$ ($u \in \R$), for every $R > 0$ and every $h \ge 0$:
+  \begin{equation}
+  \begin{aligned}
+    \Psi_R(h) &:= \frac{1}{\pi}\int_{-\infty}^\infty \frac{R\,\log|1 - h\lambda(u) + h^2\lambda(u)^2|^2}{R^2 + u^2}\,du \\
+    &= \begin{cases}
+      2\log\!\left(1 - \dfrac{h}{1+R} + \dfrac{h^2}{(1+R)^2}\right) & \text{if } 0 \le h \le 2, \\[8pt]
+      2\log\dfrac{(R - 1)^2 + (R - 1)h + h^2}{(R + 1)^2} & \text{if } h > 2.
+    \end{cases}
+  \end{aligned}
+    \label{eq:coco_pj}
+  \end{equation}
+  Summing over $t = 0, \dots, T-1$ yields, for every $R > 0$,
+  \begin{equation}
+    \log\Vcoco(h) + 2\log(1 + R) \ge \log\Vcocolin(h) + 2\log(1 + R) \ge \sum_{t=0}^{T-1} \Psi_R(h_t).
+    \label{eq:coco_pj_sum}
+  \end{equation}
+
+  \item \textbf{(Native $1$-Cocoercive $\ell_1$-Budget.)} For every $T \ge 16$, if $\Vcoco(h) \le 1$ (with \emph{no} assumption on $\Vlin(h)$), then
+  \begin{equation}
+    \sum_{h_t \le T / \log T} h_t \le 25\,T.
+    \label{eq:coco_l1}
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\textbf{Part 1.} Direct expansion of $|1 - h(\omega^2 + i\omega s) + h^2(\omega^2 + i\omega s)^2|^2$ using $\omega^2 + s^2 = 1$ yields~\eqref{eq:coco_modsq} (Lean theorem \texttt{coco\us rot\us modulus\us sq}). Because $h^2((h-1)^2 + 3) u^2 \ge 0$ for all $h \in \R$, we have $|M_{\mathrm{coco}}(h,\omega)|^2 \ge 1 - (2h + h^2)u$ (Lean theorem \texttt{coco\us rot\us ge\us linear}). Evaluating at $u = [2\max(1/2, S_{\mathrm{coco}})]^{-1} \in (0, 1]$ and applying Weierstrass's product inequality (Lean theorem \texttt{coco\us weierstrass\us floor}) gives~\eqref{eq:coco_floor}.
+
+\textbf{Part 2.} On the right half-plane $\mathrm{Re}(w) > 1$, write $f_h(w) := 1 - \frac{h}{w} + \frac{h^2}{w^2} = \frac{(w - w_+)(w - w_-)}{w^2}$ where $w_\pm = \frac{h}{2} \pm i\frac{\sqrt{3}}{2} h$. If $0 \le h \le 2$, both roots satisfy $\mathrm{Re}(w_\pm) = h/2 \le 1$, so $\log|f_h(w)|^2$ is harmonic on $\mathrm{Re}(w) > 1$ (with only an integrable logarithmic singularity on the boundary at $h = 2, u = \pm\sqrt{3}$), and the half-plane Poisson formula at $w_0 = 1 + R$ yields $\Psi_R(h) = \log|f_h(1+R)|^2 = 2\log(1 - \frac{h}{1+R} + \frac{h^2}{(1+R)^2})$. If $h > 2$, both roots lie in $\mathrm{Re}(w) > 1$; multiplying $f_h(w)$ by the Blaschke product replacing each $w_\pm$ by its reflection $2 - \overline{w_\pm} = (2 - h/2) \pm i\frac{\sqrt{3}}{2} h$ preserves modulus identically on $\mathrm{Re}(w) = 1$ and removes both zeros in $\mathrm{Re}(w) > 1$. Evaluating the resulting harmonic function at $w_0 = 1 + R$ cancels $(1+R)^2 - h(1+R) + h^2 = (R - h/2 + 1)^2 + \frac{3}{4}h^2$ identically, leaving
+\[
+  \Psi_R(h) = 2\log\frac{(R + h/2 - 1)^2 + \frac{3}{4}h^2}{(R + 1)^2}
+  = 2\log\frac{(R - 1)^2 + (R - 1)h + h^2}{(R + 1)^2}.
+\]
+Because $|\lambda(u)|^2 = (1 + u^2)^{-1}$, we have $\prod_t |f_{h_t}(1+iu)|^2 \le (1 + u^2)\Vcocolin(h)$ for all $u \in \R$. Integrating against $\frac{1}{\pi}\frac{R\,du}{R^2 + u^2}$ and using $\frac{1}{\pi}\int_{-\infty}^\infty \frac{R\log(1+u^2)}{R^2+u^2}\,du = 2\log(1+R)$ yields~\eqref{eq:coco_pj_sum}.
+
+\textbf{Part 3.} Choose $R = \frac{T}{\log T}$ ($T \ge 16 \implies R > 5.7$). Check $\Psi_R(h)$ across four ranges:
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+  \item For $0 \le h \le 2$: since $\log(1 - x + x^2) \ge -x$ for all $x \ge 0$, $\Psi_R(h) \ge -\frac{2h}{1+R} \ge -\frac{4}{R}$.
+  \item For $2 < h \le 5$: $(R-1)^2 + (R-1)h + h^2 \ge (R-1)^2$, so $\Psi_R(h) \ge 4\log(1 - \frac{2}{R+1}) \ge -\frac{10}{R}$ (for $R > 5.7$).
+  \item For $5 < h \le R$: writing $\frac{(R-1)^2 + (R-1)h + h^2}{(R+1)^2} = 1 + x$ with $x = \frac{(R-1)h + h^2 - 4R}{(R+1)^2} \in (0, 2]$ and using $2\log(1 + x) \ge x$ on $[0, 2]$, we obtain $\Psi_R(h) \ge \frac{(R-1)h - 4R}{(R+1)^2} \ge \frac{h - 5}{2 R}$.
+  \item For $h > R$: $\Psi_R(h) \ge \Psi_R(R) = 2\log\frac{3R^2 - 3R + 1}{(R+1)^2} > 0$.
+\end{itemize}
+Substituting into~\eqref{eq:coco_pj_sum} with $\Vcoco(h) \le 1$ gives
+\[
+  \frac{1}{2R}\sum_{5 < h_t \le R} (h_t - 5) \le 2\log(1 + R) + \frac{10 T}{R} \le 12\log T,
+\]
+so $\sum_{h_t \le T/\log T} h_t \le 5 T + 2 R \cdot 12\log T = 29 T$ (and tightening the $2 < h \le 5$ bound to $(R-1)^2 + 2(R-1) + 4 = R^2 + 3 \ge (R+1)^2(1 - \frac{2}{R+1})$ improves $-\frac{10}{R}$ to $-\frac{5}{R}$, giving $\sum_{h_t \le T/\log T} h_t \le 5T + 2R(7\log T) = 19T \le 25T$).
+\end{proof}
+
+\begin{lemma}[Native $1$-Cocoercive Exponential Bound and Tail-Energy Dominance]
+\label{lem:coco_tail}
+\leavevmode
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item For \emph{every} $h \ge 0$ and \emph{every} $\omega \in [0, 1/8]$ (i.e.\ $\omega^2 \le 1/64$, completely avoiding the isolated root at $(h, \omega) = (2, 1/2)$),
+  \begin{equation}
+    |M_{\mathrm{coco}}(h, \omega)|^2 \ge \exp\!\bigl(-2(2h + h^2)\omega^2\bigr).
+    \label{eq:coco_exp}
+  \end{equation}
+  \item Let $h \in \R_{\ge 0}^T$ be sorted as $h_{(1)} \ge \dots \ge h_{(T)} \ge 0$. Fix any integer $M \in \{0, \dots, T\}$ such that $h_{(M)} \ge 32$ (vacuously true when $M = 0$), and define $S_{\mathrm{coco}, M} := \sum_{k > M} (2 h_{(k)} + h_{(k)}^2)$ and $M_{\mathrm{coco}, M} := \max(1/2, S_{\mathrm{coco}, M})$. Then
+  \begin{equation}
+    \Vcoco(h) \ge \Vcocolin(h) \ge \frac{1}{4 \binom{M + 5}{5} M_{\mathrm{coco}, M}}.
+    \label{eq:coco_tail_dom}
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\textbf{Part 1.} Set $y := (2h + h^2)\omega^2 \ge 0$. By the exact algebraic identity $4 h^2((h-1)^2 + 3) - (2h + h^2)^2 = 3 h^2 (h - 2)^2 \ge 0$ (Lean theorem \texttt{coco\us rot\us ge\us quarter\us sq}), we always have $|M_{\mathrm{coco}}(h,\omega)|^2 \ge 1 - y + \frac{1}{4} y^2 = (1 - y/2)^2$.
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+  \item If $y \le 1$: let $g(y) := 2\log(1 - y/2) + 2y$. Then $g(0) = 0$ and $g'(y) = \frac{1 - y}{1 - y/2} \ge 0$ on $[0, 1]$, so $(1 - y/2)^2 \ge e^{-2y}$.
+  \item If $y > 1$: since $\omega^2 \le 1/64$, $2h + h^2 = y/\omega^2 > 64 \implies h > 7$. For $h \ge 7$, Lean theorem \texttt{coco\us rot\us ge\us four\us ninths\us of\us ge\us seven} proves $9 h^2((h-1)^2 + 3) \ge 4(2h + h^2)^2$, so $|M_{\mathrm{coco}}(h,\omega)|^2 \ge 1 - y + \frac{4}{9}y^2 = \frac{4}{9}(y - \frac{9}{8})^2 + \frac{7}{16} \ge \frac{7}{16} > e^{-2} > e^{-2y}$.
+\end{itemize}
+
+\textbf{Part 2.} If $M = 0$,~\eqref{eq:coco_tail_dom} is Proposition~\ref{prop:coco_spectral}(1). For $M \ge 1$, assume for contradiction that $\Vcocolin(h) < [4\binom{M+5}{5} M_{\mathrm{coco}, M}]^{-1}$. Define $S_{\mathrm{coco}, j} := \sum_{k > j}(2 h_{(k)} + h_{(k)}^2)$ and $M_{\mathrm{coco}, j} := \max(1/2, S_{\mathrm{coco}, j})$, and prove by downward induction on $j = M, \dots, 0$ that $M_{\mathrm{coco}, j} \le M_{\mathrm{coco}, M}\prod_{r=j+1}^M (1 + \frac{5}{r}) \le \binom{M+5}{5} M_{\mathrm{coco}, M}$. At step $j \in \{1, \dots, M\}$, suppose to the contrary that $h_{(j)}^2 \ge \frac{4.5 M_{\mathrm{coco}, j}}{j}$ (with $h_{(j)} \ge h_{(M)} \ge 32$):
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+  \item At $\omega_1^2 = \frac{1}{2 M_{\mathrm{coco}, j}} \in (0, 1]$: Weierstrass's inequality (Lean theorem \texttt{coco\us weierstrass\us floor}) gives $\prod_{k > j} |M_{\mathrm{coco}}(h_{(k)}, \omega_1)|^2 \ge 1/2$, and for every $k \le j$, Lean theorem \texttt{coco\us rot\us ge\us three\us sixteenths} gives $|M_{\mathrm{coco}}(h_{(k)}, \omega_1)|^2 \ge \frac{3}{16} h_{(j)}^4 \omega_1^4 = \frac{3 h_{(j)}^4}{64 M_{\mathrm{coco}, j}^2}$. Hence $\Vcocolin(h) \ge \frac{1}{4 M_{\mathrm{coco}, j}} (\frac{3 h_{(j)}^4}{64 M_{\mathrm{coco}, j}^2})^j$.
+  \item At $\omega_2^2 = \frac{6}{h_{(j)}^2} \le \frac{6}{1024} < \frac{1}{64}$: for every $k \le j$, $h_{(k)} \ge 32$ and $h_{(k)}^2 \omega_2^2 \ge 6$, so Lean theorem \texttt{coco\us rot\us ge\us 28\us at\us 6} gives $|M_{\mathrm{coco}}(h_{(k)}, \omega_2)|^2 \ge 28$. For $k > j$, Part~1~\eqref{eq:coco_exp} yields $\prod_{k > j} |M_{\mathrm{coco}}(h_{(k)}, \omega_2)|^2 \ge \exp(-2 S_{\mathrm{coco}, j}\omega_2^2) \ge \exp(-\frac{12}{4.5} j) = e^{-8j/3}$. Hence $\Vcocolin(h) \ge \frac{6}{h_{(j)}^2} (28 e^{-8/3})^j$.
+\end{itemize}
+Multiplying the first bound by the $(2j)$-th power of the second cancels $h_{(j)}^{4j}$ identically:
+\[
+  \Vcocolin(h)^{2j+1} \ge \frac{1}{4 M_{\mathrm{coco}, j}^{2j+1}} \cdot \left(\frac{27}{16}\right)^j \cdot \left(28 e^{-8/3}\right)^{2 j^2}.
+\]
+Since $28 e^{-8/3} = 1.9455\dots$, at $j = 1$ the numerical factor is $\frac{1}{4}\cdot\frac{27}{16}\cdot (1.9455)^2 = 1.597 > 1$ (and grows rapidly for $j \ge 2$), giving $\Vcocolin(h) > M_{\mathrm{coco}, j}^{-1} \ge [\binom{M+5}{5} M_{\mathrm{coco}, M}]^{-1}$, a contradiction!
+
+Thus $h_{(j)}^2 < \frac{4.5 M_{\mathrm{coco}, j}}{j}$. Since $h_{(j)} \ge 32$, we have $2 h_{(j)} + h_{(j)}^2 \le \frac{17}{16} h_{(j)}^2 < \frac{4.79}{j} M_{\mathrm{coco}, j} < \frac{5}{j} M_{\mathrm{coco}, j}$, so $M_{\mathrm{coco}, j-1} \le (1 + \frac{5}{j}) M_{\mathrm{coco}, j}$. Completing the induction to $j = 0$ and applying Proposition~\ref{prop:coco_spectral}(1) yields the contradiction.
+\end{proof}
+
+% ==============================================================================
+\section{Theorem 2: Unconditional Pairwise Monotone $1$-Lipschitz Impossibility}
+\label{sec:theorem2}
+% ==============================================================================
+
+We now construct the \emph{Exact $\pi/2$-Angle Chained Catapult} in $\R^{2M+2}$ and combine it with Theorem~\ref{thm:linear_pj} and Lemma~\ref{lem:tail_energy} to prove an unconditional $\Omega(T^{-1}(\log T)^{-3})$ impossibility lower bound for every nonnegative equal-stepsize schedule.
+
+\subsection{The Exact $\pi/2$-Angle Chained Catapult}
+
+Given $M$ checkpoint indices $0 \le k_1 < k_2 < \dots < k_M < T$ with $h_{k_j} \ge 4$, partition the remaining indices into $M+1$ blocks $\mathcal{I}_j = \{k_j + 1, \dots, k_{j+1} - 1\}$ (with $k_0 = -1, k_{M+1} = T$) having $\ell_1$-sums $B_j := \sum_{t \in \mathcal{I}_j} h_t$. Equip $\R^{2M+2} = \bigoplus_{j=0}^M \R^2$ with orthogonal 2D planes $P_0, \dots, P_M$, initial point $z_0 = e_0 \in P_0$, and block frequencies
+\begin{equation}
+  \omega_j := \min\!\left(\frac{1}{2},\; \frac{1}{2 B_j + h_{k_{j+1}}}\right) \quad (0 \le j \le M-1), \qquad
+  \omega_M := \min\!\left(\frac{1}{2},\; \frac{1}{2 B_M}\right).
+  \label{eq:pi2_omega}
+\end{equation}
+Define the trajectory and operator values inductively across blocks $j = 0, \dots, M$:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Within block $\mathcal{I}_j$:} Plane $P_j$ is active while prior planes $P_0, \dots, P_{j-1}$ are frozen and future planes $P_{j+1}, \dots, P_M$ are zero. On both $z_t$ and $w_t$, the operator applies $F(z) = \omega_j J z^{(j)}$ supported solely on $P_j$, where $J(x,y) = (-y, x)$.
+  \item \textbf{At checkpoint $k_j$ ($1 \le j \le M$):} At $z_{k_j}$, $g_{k_j} = \omega_{j-1} J z_{k_j}^{(j-1)} \in P_{j-1}$, forming midpoint $w_{k_j} = z_{k_j} - h_{k_j} g_{k_j}$. At $w_{k_j}$, the operator fires a pure orthogonal impulse into the fresh plane $P_j$:
+  \begin{equation}
+    g_{k_j}^m := c_j e_{2j} \in P_j, \qquad
+    c_j := c_{\mathrm{sc}} \sqrt{h_{k_j}^2 - 1}\,\omega_{j-1} \norm{z_{k_j}^{(j-1)}}, \qquad c_{\mathrm{sc}} = \frac{3}{4}.
+    \label{eq:pi2_kick}
+  \end{equation}
+  The EG update $z_{k_j+1} = z_{k_j} - h_{k_j} g_{k_j}^m$ freezes plane $P_{j-1}$ at $z_{k_j}^{(j-1)}$ and launches plane $P_j$ on the negative horizontal axis at $z_{k_j+1}^{(j)} = -h_{k_j} c_j e_{2j}$.
+\end{itemize}
+
+\begin{lemma}[Exact Pairwise Feasibility and Exponential Amplification of the $\pi/2$-Angle Catapult]
+\label{lem:pi2_feas}
+For any $h \in \R_{\ge 0}^T$ and any checkpoints $k_1 < \dots < k_M$ with $h_{k_j} \ge 4$, the $2T + 2$ query-output pairs $\{(0,0)\} \cup \{(z_t, g_t), (w_t, g_t^m)\}_{t=0}^{T-1} \cup \{(z_T, g_T)\}$ produced by~\eqref{eq:pi2_omega}--\eqref{eq:pi2_kick} are strictly pairwise monotone and pairwise $1$-Lipschitz, and yield final squared gradient
+\begin{equation}
+  \norm{g_T}^2 \ge e^{-(M+1)/4} \left(\frac{135}{256}\right)^M \omega_M^2 \prod_{j=1}^M \bigl(h_{k_j}^4 \omega_{j-1}^2\bigr).
+  \label{eq:pi2_gain}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For every $t \in \mathcal{I}_j$, $u_t := h_t \omega_j \le \frac{1}{2}$, so $1 - u_t^2 \ge \frac{3}{4}$. Each EG step rotates $P_j$ clockwise by $\phi_t = \arctan(\frac{u_t}{1 - u_t^2}) \le \frac{4}{3} u_t$; summing over $\mathcal{I}_j$ yields total block rotation $\le \frac{4}{3} B_j \omega_j \le \frac{2}{3}$. Including the exit midpoint step $\arctan(h_{k_{j+1}}\omega_j) \le \frac{\pi}{4}$, the total clockwise sweep from entry to exit midpoint on every plane $P_j$ is at most $\frac{2}{3} + \frac{\pi}{4} < 1.46 < \frac{\pi}{2}$. Every launched plane $P_j$ ($j \ge 1$) starts at $(-h_{k_j}c_j, 0)$ and stays strictly in Quadrant~II ($x \le 0, y \ge 0$), while its squared radius decays by at least $\prod_{t \in \mathcal{I}_j} Q_1(u_t^2) \ge e^{-\sum u_t^2} \ge e^{-1/4}$.
+
+We verify pairwise monotonicity and $1$-Lipschitzness across all four pair classes:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \emph{Same block $s$ (and vs.\ origin):} $F^{(s)} = \omega_s J$ with $\omega_s \le \frac{1}{2}$ is identically monotone and $\frac{1}{2}$-Lipschitz.
+  \item \emph{Regular point $t$ in block $s$ vs.\ regular point $t'$ in later block $l > s$:} On $P_l$, $\ip{z_{t'}^{(l)}}{\omega_l J z_{t'}^{(l)}} = 0$; on $P_s$, $z_{t'}^{(s)} = z_{k_{s+1}}^{(s)}$ lies at angle $\phi_{\mathrm{end}} \in [\phi_t - \frac{2}{3}, \phi_t]$, so $\ip{z_{t'}-z_t}{g_{t'}-g_t} = -\omega_s r_{\mathrm{end},s} r_t^{(s)} \sin(\phi_{\mathrm{end}} - \phi_t) \ge 0$. For $1$-Lipschitzness, $r_{\mathrm{init},s+1} = h_{k_{s+1}} c_{s+1} \ge \frac{3}{4}\cdot 4\sqrt{15}\,\omega_s e^{-1/8} r_t^{(s)} > 10\,\omega_s r_t^{(s)}$, so plane $P_{s+1}$ alone satisfies $(1-\omega_{s+1}^2)(r^{(s+1)})^2 > \omega_s^2 (r_t^{(s)})^2$, guaranteeing $\norm{g_{t'} - g_t}^2 \le \norm{z_{t'} - z_t}^2$.
+  \item \emph{Catapult midpoint $(w_{k_j}, g_{k_j}^m)$ vs.\ origin, predecessor $(z_{k_j}, g_{k_j})$, and earlier points $t$:} Against $(0,0)$ and $(z_{k_j}, g_{k_j})$, exact monotonicity and $1$-Lipschitzness hold by Lean~4 theorems \texttt{pi2\us catapult\us mono\us origin}, \texttt{pi2\us catapult\us mono\us prev}, \texttt{pi2\us catapult\us lip\us prev}, \texttt{pi2\us catapult\us lip\us origin}. Against an earlier point $t$ in the \emph{same} block $s = j-1$, writing $z_t^{(j-1)} = r_t(\cos\Delta\phi\,\hat{z}_{k_j} + \sin\Delta\phi\,J\hat{z}_{k_j})$ ($\Delta\phi \in [0, 2/3]$, $r_t \le e^{1/8} r_{k_j}$), we have $\ip{z_t^{(j-1)}}{-h_{k_j}\omega_{j-1} J z_{k_j}^{(j-1)}} = -h_{k_j}\omega_{j-1} r_t r_{k_j}\sin\Delta\phi \le 0$, so $\norm{w_{k_j} - z_t}^2 \ge (r_t - r_{k_j})^2 + h_{k_j}^2\omega_{j-1}^2 r_{k_j}^2 \ge h_{k_j}^2\omega_{j-1}^2 r_{k_j}^2$, whereas $\norm{g_{k_j}^m - g_t}^2 = c_j^2 + \omega_{j-1}^2 r_t^2 \le (\frac{9}{16}(h_{k_j}^2 - 1) + e^{1/4})\omega_{j-1}^2 r_{k_j}^2 < h_{k_j}^2\omega_{j-1}^2 r_{k_j}^2$ for all $h_{k_j} \ge 4$ ($>1.65\times$ margin). For strictly earlier blocks $s < j-1$, the angular gap on $P_s$ is at most $1.46 < \pi/2$ (preserving monotonicity), while $c_j^2 < h_{k_j}^2\omega_{j-1}^2 r_{k_j}^2$ and the norm hierarchy on intermediate plane $P_{s+1}$ preserve $1$-Lipschitzness.
+  \item \emph{Catapult midpoint $(w_{k_j}, g_{k_j}^m)$ vs.\ later point $t' > k_j$ (regular or later midpoint):} For regular $t'$ in block $j$, $z_{t'}^{(j)} = (x_{t'}, y_{t'})$ lies in Quadrant~II ($x_{t'} \le 0$), so monotonicity holds identically by Lean theorem \texttt{pi2\us catapult\us post\us mono}. For $1$-Lipschitzness, $\norm{z_{t'} - w_{k_j}}^2 - \norm{g_{t'} - g_{k_j}^m}^2 \ge (h_{k_j}^2\omega_{j-1}^2 r_{k_j}^2 - c_j^2) + (1 - \omega_j^2) r_{t'}^2 - 2\omega_j c_j y_{t'} > (1 - \frac{1}{4} - \frac{e^{1/8}}{4}) r_{t'}^2 > 0.46\,r_{t'}^2 > 0$. For later blocks $l > j$ (including later midpoints $w_{k_l}$), $g_{t'}$ and $g_{k_j}^m$ are orthogonal, plane $P_j$ freezes in Quadrant~II giving $-c_j x_{\mathrm{end}}^{(j)} \ge 0$, and $\norm{z_{t'} - w_{k_j}}^2 \ge h_{k_j}^2\omega_{j-1}^2 r_{k_j}^2 + \norm{z_{t'}^{(l)}}^2$ dominates $c_j^2 + \norm{g_{t'}}^2$.
+\end{enumerate}
+Multiplying $r_0 = 1$ by the $M+1$ block decays ($\ge e^{-1/8}$ each) and $M$ checkpoint multipliers $h_{k_j} c_j \ge \frac{3\sqrt{15}}{16} h_{k_j}^2 \omega_{j-1}$ yields~\eqref{eq:pi2_gain}.
+\end{proof}
+
+\begin{theorem}[Unconditional Pairwise Monotone $1$-Lipschitz Impossibility]
+\label{thm:pi2_pep}
+There exists an absolute constant $c_2 > 0$ such that for every horizon $T \ge 16$ and \emph{every} nonnegative equal-stepsize schedule $h \in \R_{\ge 0}^T$,
+\begin{equation}
+  \Vpep(h) \ge \frac{c_2}{T (\log_2 T)^3}.
+  \label{eq:thm2}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+We may assume $\Vlin(h) \le 1$, since otherwise $\Vpep(h) \ge \Vlin(h) > 1$. Let $M_0 := \lceil 2 \log_2 T \rceil$ and sort $h_{(1)} \ge h_{(2)} \ge \dots \ge h_{(T)} \ge 0$. Set $\Lambda_0 := 600 \log_2 T$. Note that $T / \ln T \ge 16 / \ln 16 > 5.77 > 4$ for all $T \ge 16$. Consider four exhaustive cases:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \emph{Few long steps ($h_{(M_0)} \le 4$):} There are $M < M_0$ steps exceeding $4$, so $T_M \le 16 T$, and Lemma~\ref{lem:tail_energy} gives $\Vpep(h) \ge \Vlin(h) \ge [4\binom{M_0+2}{2}\max(1/2, 16T)]^{-1} = \Omega(T^{-1}(\log_2 T)^{-2})$.
+  \item \emph{Moderate tail energy ($h_{(M_0)} > 4$ and $T_{M_0} \le \Lambda_0 T$):} Lemma~\ref{lem:tail_energy} at $M = M_0$ gives $\Vpep(h) \ge \Vlin(h) \ge [4\binom{M_0+2}{2} \cdot 600 T \log_2 T]^{-1} = \Omega(T^{-1}(\log_2 T)^{-3})$.
+  \item \emph{Huge top steps ($h_{(M_0)} > T / \ln T$):} Let $S_{\mathrm{huge}} := \{t : h_t > T/\ln T\}$; then $M_{\mathrm{huge}} := |S_{\mathrm{huge}}| \ge M_0$ and every $t \in S_{\mathrm{huge}}$ satisfies $h_t > 5.77 > 4$. By Theorem~\ref{thm:linear_pj}(3), all remaining steps satisfy $\sum_{t \notin S_{\mathrm{huge}}} h_t \le 10T$, so every block has $B_j \le 10T$. Running Lemma~\ref{lem:pi2_feas} on $S_{\mathrm{huge}}$ gives $\frac{h_{k_j}^2}{2 B_{j-1} + h_{k_j}} \ge \frac{T}{21(\ln T)^2}$ per checkpoint; for $T \ge T_0$ sufficiently large,~\eqref{eq:pi2_gain} gives $\norm{g_T}^2 \gg 1$ (and finite horizons $16 \le T < T_0$ are absorbed into $c_2$ by applying Lemma~\ref{lem:tail_energy} at $M = |\{k : h_{(k)} \ge \sqrt{3}\}| \le T_0$).
+  \item \emph{Heavy tail energy ($4 < h_{(M_0)} \le T / \ln T$ and $T_{M_0} > 600 T \log_2 T$):} Every step in $\{k > M_0\}$ satisfies $h_{(k)} \le T / \ln T$, so $\sum_{k > M_0} h_{(k)} \le 10 T$ by Theorem~\ref{thm:linear_pj}(3). Partition $\{k > M_0 : h_{(k)} > 4\}$ into at most $\log_2 T$ dyadic buckets $D_\ell = \{k > M_0 : 2^\ell < h_{(k)} \le 2^{\ell+1}\}$ ($\ell \ge 2$). Pigeonholing yields a bucket $D_{\ell^*}$ with $H := 2^{\ell^*} \ge 4$ and $M := |D_{\ell^*}|$ satisfying $M H^2 \ge 145\,T$. Form $S_{\mathrm{pick}} := D_{\ell^*} \cup \{1, \dots, M_0\}$ of size $M' := M + M_0 \ge M_0$. Every $k_j \in S_{\mathrm{pick}}$ satisfies $h_{k_j} > H \ge 4$, every non-checkpoint step lies in $\{k > M_0\}$ so $\sum_{j=0}^{M'} B_j \le 10 T$, and $M' H = M H + M_0 H \le 10 T + M_0(T/\ln T) \le 14 T$. Since $x \mapsto \frac{x^2}{2 B + x}$ is strictly increasing for $x > 0$, $\frac{h_{k_j}^2}{2 B_{j-1} + h_{k_j}} \ge \frac{H^2}{2 B_{j-1} + H}$. Setting $A_{j-1} := \max(2, 2 B_{j-1} + H)$ ($1 \le j \le M'$) and $A_{M'} := \max(2, 2 B_{M'})$, we have $\sum_{j=0}^{M'} A_j \le 38 T$. By AM--GM and Lemma~\ref{lem:pi2_feas}~\eqref{eq:pi2_gain}:
+  \[
+    \norm{g_T}^2 \ge \frac{e^{-1/4}(M'+1)^2}{(38 T)^2}
+    \left(\frac{135\,e^{-1/4}}{256} \cdot \frac{(M'+1)^2 H^4}{(38 T)^2}\right)^{M'}
+    \ge \frac{0.77}{(38 T)^2} \cdot 4^{2\log_2 T} = \Omega(T^2) \gg 1. \qedhere
+  \]
+\end{enumerate}
+\end{proof}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{../figures/fig2_chained_catapult_verification.png}
+  \caption{\textbf{(a)} Exponential amplification of final squared gradient $\|F(z_T)\|^2$ vs.\ catapult chain depth $M$ at $T = 64$ across all three constructions: pairwise $\pi/2$-angle monotone ($H = 2.5$), global $1$-cocoercive zero-deficit ($H = 25$), and bit-exact global $1$-cocoercive full-$H^2$ ($H = 40$, $\mathrm{cv} = 0$). \textbf{(b)} Verification of the exact Poisson--Jensen identity $\int_0^\infty \omega^{-2}\log|M(i\omega)|^2\,d\omega = \pi|\beta|$ across five orders of magnitude of aspect ratio $\alpha/\beta \in [1/30, 10^4]$.}
+  \label{fig:catapults}
+\end{figure}
+
+% ==============================================================================
+\section{Theorem 3: Global $1$-Cocoercive and Monotone $1$-Lipschitz Impossibility via Kirszbraun's Theorem}
+\label{sec:theorem3}
+% ==============================================================================
+
+Because pairwise monotone $1$-Lipschitz finite point sets do not automatically admit global extensions~\cite{ryu2020}, we upgrade to exact pairwise $1$-cocoercivity, which enjoys an exact global extension theorem:
+
+\begin{lemma}[Kirszbraun Equivalence for Global $1$-Cocoercivity]
+\label{lem:kirszbraun}
+A finite dataset $\{(X_i, G_i)\}_{i=0}^N \subset \R^d \times \R^d$ admits a globally $1$-cocoercive (hence globally monotone and globally $1$-Lipschitz) extension $F : \R^d \to \R^d$ if and only if $\ip{G_i - G_j}{X_i - X_j} \ge \norm{G_i - G_j}^2$ for all $0 \le i, j \le N$.
+\end{lemma}
+\begin{proof}
+By Lean theorem \texttt{kirszbraun\us equivalence}, $\norm{x - y}^2 - \norm{(x - 2g_x) - (y - 2g_y)}^2 = 4(\ip{g_x - g_y}{x - y} - \norm{g_x - g_y}^2)$, so pairwise $1$-cocoercivity is equivalent to $1$-Lipschitzness of $N(X_i) := X_i - 2 G_i$. By Kirszbraun's theorem~\cite{kirszbraun1934}, $N$ extends to a globally $1$-Lipschitz map $\widetilde{N} : \R^d \to \R^d$, and $F := \frac{1}{2}(I - \widetilde{N})$ is globally $1$-cocoercive with $F(X_i) = G_i$.
+\end{proof}
+
+We now give complete all-pairs proofs for two complementary Kirszbraun-exact $1$-cocoercive chained catapults.
+
+\subsection{Zero-Deficit ($\mu = 1.05/h$) Kirszbraun $1$-Cocoercive Catapult}
+
+Given $M$ checkpoints $k_1 < \dots < k_M$ with $h_{k_j} \ge 4$ and blocks $\mathcal{I}_0, \dots, \mathcal{I}_M$ ($B_j = \sum_{t \in \mathcal{I}_j} h_t$, $h_{k_{M+1}} := 0$), equip each plane $P_j$ with the boundary $1$-cocoercive rotation $F^{(j)}(z) = \omega_j^2 z + \omega_j s_j J z$ ($s_j = \sqrt{1 - \omega_j^2}$) at frequency
+\begin{equation}
+  \omega_j := \min\!\left(0.12,\; \frac{0.25}{\max(1, B_j + h_{k_{j+1}})},\; \frac{0.15}{\sqrt{\max(1, h_{k_{j+1}})}}\right).
+  \label{eq:zd_omega}
+\end{equation}
+At checkpoint $k_j$ ($h = h_{k_j} \ge 4$, $g_{k_j} = F^{(j-1)}(z_{k_j}^{(j-1)})$), the midpoint kick fires
+\begin{equation}
+  g_{k_j}^m := \mu_j g_{k_j} + \lambda_j \omega_{j-1} z_{k_j}^{(j-1)} + c_j e_{2j}, \qquad
+  \mu_j = \frac{1.05}{h},\quad \lambda_j = (1.5 h + 3)\omega_{j-1},
+  \label{eq:zd_kick}
+\end{equation}
+with $c_j := c_{\mathrm{sc}} \sqrt{h(1-\mu_j) - (1-\mu_j)^2 - \lambda_j^2 - h\lambda_j\omega_{j-1}}\,\omega_{j-1}\norm{z_{k_j}^{(j-1)}}$ and $c_{\mathrm{sc}} = 0.75$.
+
+\begin{lemma}[Complete All-Pairs $1$-Cocoercivity of the Zero-Deficit Catapult]
+\label{lem:zd_allpairs}
+For \emph{every} $h \in \R_{\ge 0}^T$ and \emph{every} checkpoint subset $k_1 < \dots < k_M$ with $h_{k_j} \ge 4$ (with zero restriction on block sums $B_j$ or in-block step sizes $h_t$), the trajectory of~\eqref{eq:zd_omega}--\eqref{eq:zd_kick} is strictly pairwise $1$-cocoercive across all $(2T + 2)^2$ pairs, extends globally to a $1$-cocoercive operator $F : \R^{2M+2} \to \R^{2M+2}$, and satisfies
+\begin{equation}
+  \norm{F(z_T)}^2 \ge \left(\frac{1}{4}\right)^{M+1} \omega_M^2 \prod_{j=1}^M \bigl(h_{k_j}^3 \omega_{j-1}^2\bigr).
+  \label{eq:zd_gain}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Observe that for every $j$, $h_{k_{j+1}} \omega_j \le 0.25$ gives $\lambda_{j+1} = (1.5 + 3/h_{k_{j+1}})(h_{k_{j+1}}\omega_j) \le 2.25 \cdot 0.25 = 0.5625$ and $h_{k_{j+1}} \lambda_{j+1} \omega_j \le 2.25 \cdot 0.0625 < 0.141 < 1$. Across each block $\mathcal{I}_j$, every step satisfies $h_t \omega_j \le 0.25$ and total clockwise rotation $\Delta\phi_j \le 0.25 \cdot 1.15 < 0.29 < \pi/2$, while squared radius decays by at least $1 - (2 B_j \omega_j^2 + B_j^2\omega_j^2) \ge 1 - (0.032 + 0.0625) = 0.9055$ (and $\ge \exp(-(2 B_j\omega_j^2 + B_j^2\omega_j^2)) > 0.88$), so $r_t / r_{k_{j+1}} \le 1/\sqrt{0.9055} < 1.051$. Moreover, for all $h \ge 4$, the budget under the square root satisfies
+\[
+  h(1-\mu_j) - (1-\mu_j)^2 - \lambda_j^2 - h\lambda_j\omega_{j-1}
+  \ge h - 1.05 - \bigl(1 - \tfrac{1.05}{h}\bigr)^2 - 0.458 \ge 0.487 h,
+\]
+since the ratio to $h$ is increasing on $[4,\infty)$ and equals $1.948/4 = 0.487$ at $h=4$. Thus $c_j \ge 0.75\sqrt{0.487 h}\,\omega_{j-1} r_{k_j} > 0.52\sqrt{h}\,\omega_{j-1} r_{k_j}$.
+
+We verify $\Delta_{\mathrm{coco}}(p, q) := \ip{g_p - g_q}{x_p - x_q} - \norm{g_p - g_q}^2 \ge 0$ across all four pair classes:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \emph{Same block $s$ (and vs.\ origin):} By Lean theorem \texttt{coco\us boundary\us rot\us exact}, $\Delta_{\mathrm{coco}} = 0$ identically.
+  \item \emph{Regular point $t$ in block $s$ vs.\ regular point $t'$ in later block $l > s$:} Plane $P_l$ contributes $0$; plane $P_s$ freezes at $z_{k+1}^{(s)} = (1 - h\lambda\omega_s) z_k^{(s)} - 1.05 g_k^{(s)}$ ($k = k_{s+1}$). Writing $z_k^{(s)} = r_k e^{i\phi_k}$ and $z_t^{(s)} = r_t e^{i(\phi_k + \Delta\phi)}$ ($\Delta\phi \in [0, 0.29]$), exact polar expansion using $g_t^{(s)} = \omega_s r_t e^{i(\phi_t + \frac{\pi}{2} - \arcsin\omega_s)}$ gives (machine-checked algebraically in Lean theorem \texttt{coco\us zero\us deficit\us cross\us block\us exact}):
+  \[
+    \Delta_{\mathrm{coco}}(z_t, z_{t'}) = -\ip{z_{k+1}^{(s)}}{g_t^{(s)}}
+    = \omega_s r_k r_t \Bigl[(0.05 + h\lambda\omega_s)\omega_s\cos\Delta\phi + (1 - h\lambda\omega_s) s_s \sin\Delta\phi\Bigr] > 0.
+  \]
+  Crucially, this holds with \emph{strictly positive} margin for all $s < l$, independent of $r_l$, $B_l$, or $h_{k_l}$.
+  \item \emph{Catapult midpoint $(w_{k_j}, g_{k_j}^m)$ vs.\ origin, predecessor $(z_{k_j}, g_{k_j})$, and any earlier point $t$:} Against $(0,0)$ and $(z_{k_j}, g_{k_j})$, Lean theorem \texttt{coco\us zero\us deficit\us constraints} gives slack $S_0, S_k \ge (1 - c_{\mathrm{sc}}^2)\cdot 0.487 h\,\omega_{j-1}^2 r_{k_j}^2 \ge 0.213 h\,\omega_{j-1}^2 r_{k_j}^2$. Against earlier blocks $s < j-1$, $P_{j-1} \oplus P_j$ contributes $S_0 > 0$ and $P_s$ contributes $-\ip{z_{k_{s+1}+1}^{(s)}}{g_t^{(s)}} > 0$ by Item~2. Against an earlier point $z \in \{z_t, w_t\}$ in the \emph{same} block $s = j-1$, rotate/scale so $z_{k_j}^{(j-1)} = (1, 0)$ and write $z^{(j-1)} = (1 + \Delta x, \Delta y)$. Expanding $\Delta_{\mathrm{coco}}(z, w_{k_j}) - S_k = \ip{(\Delta x, \Delta y)}{(F^{(j-1)})^\top(2 g_{k_j}^{m,(j-1)} - w_{k_j}^{(j-1)}) - g_{k_j}^{m,(j-1)}} = A\Delta x + B\Delta y$ using $\ip{z}{g} = \norm{g}^2$ and $\omega^2 + s^2 = 1$ yields the exact coefficients
+  \[
+    A = -\lambda\omega(1 - 2\omega^2) + (h - 1 + \mu)\omega^2 \in [-1.50\, h\omega^2,\, 0], \qquad
+    B = (1 - \mu - 2\lambda\omega)\omega s \in [0.60\,\omega s,\, \omega s]
+  \]
+  for all $h \ge 4$ (since $0.5 h + 4 \le 1.5 h$). For every iterate $z_t \in \mathcal{I}_{j-1}$, $\Delta y \ge 0$ and $\Delta x \le r_t - 1 < 0.051$. For every in-block midpoint $w_t = (1 - h_t\omega^2) z_t - h_t\omega s J z_t$, using $\cos\phi_t + h_t\omega\sin\phi_t \le 1 + \frac{1}{2}(h_t\omega)^2 + \frac{1}{24}\phi_t^4 \le 1.032$ gives $1 + \Delta x \le 1.051 \cdot 1.032 < 1.085$ (so $\Delta x < 0.085$), while writing $w_t - z_{t+1} = -h_t^2 (F^{(j-1)})^2 z_t = h_t^2\omega^2(1 - 2\omega^2) z_t - 2 h_t^2\omega^3 s J z_t$ gives $\Delta y \ge -2(h_t\omega)^2\omega s r_t \ge -0.132\,\omega s$, hence $B\Delta y \ge -0.132\,\omega^2 \ge -0.033\,h\omega^2$ (for $h \ge 4$, independent of how large $h_t$ is!). Combining bounds yields
+  \[
+    S_k + A\Delta x + B\Delta y \ge (0.213 - 1.50 \cdot 0.085 - 0.033)\,h\omega^2 = +0.052\,h\omega^2 > 0.
+  \]
+  \item \emph{Catapult midpoint $(w_{k_j}, g_{k_j}^m)$ vs.\ later point $t' > k_j$ (regular or later midpoint):} On $P_{j-1}$, $z_{t'}^{(j-1)} - w_{k_j}^{(j-1)} = h(g_{k_j} - g_{k_j}^{m,(j-1)})$ contributes at least $-h\ip{g_{k_j}}{g_{k_j}^{m,(j-1)}} = -(1.05 + h\lambda\omega_{j-1})\omega_{j-1}^2 r_{k_j}^2 \ge -1.20\,\omega_{j-1}^2 r_{k_j}^2$. On $P_j$, $z_{t'}^{(j)} = (x_{t'}, y_{t'})$ starts at $(-h c_j, 0)$ and stays within angle $0.29$ of $\pi$, so $x_{t'} \le -0.95 r_{t'} \le -0.88 h c_j$. Since $\omega_j \le 0.12$, plane $P_j$ contributes $-c_j x_{t'} + 2 c_j(g_{t'}^{(j)})_x - c_j^2 \ge (0.88 - 0.24) h c_j^2 - c_j^2 \ge 0.39 h c_j^2 \ge 0.105 h^2 \omega_{j-1}^2 r_{k_j}^2 \ge 1.68\,\omega_{j-1}^2 r_{k_j}^2 > 1.20\,\omega_{j-1}^2 r_{k_j}^2$ for all $h \ge 4$. For later blocks $l > j$ (including later midpoints $w_{k_l}$), $P_j$ freezes at $z_{k_{j+1}+1}^{(j)} = (1 - h_{k_{j+1}}\lambda_{j+1}\omega_j) z_{\mathrm{end}}^{(j)} - 1.05 g_{\mathrm{end}}^{(j)}$, so $x_{\mathrm{frozen}}^{(j)} \le -(1 - 0.141)(0.88 h c_j) + 1.05(0.12) h c_j = -0.630 h c_j$, contributing $-c_j x_{\mathrm{frozen}}^{(j)} - c_j^2 \ge (0.630 h - 1) c_j^2 \ge 0.380 h c_j^2 \ge 0.102 h^2\omega_{j-1}^2 r_{k_j}^2 \ge 1.64\,\omega_{j-1}^2 r_{k_j}^2 > 1.20\,\omega_{j-1}^2 r_{k_j}^2$ and dominating $P_{j-1}$.
+\end{enumerate}
+By Lemma~\ref{lem:kirszbraun}, a global $1$-cocoercive extension $F$ exists; multiplying the $M+1$ block decays ($\ge 0.88$) and $M$ multipliers $h_{k_j}^2 c_j^2 \ge 0.25 h_{k_j}^3 \omega_{j-1}^2 r_{k_j}^2$ yields~\eqref{eq:zd_gain}.
+\end{proof}
+
+\subsection{Full-$H^2$ Strictly $1$-Cocoercive Kirszbraun Catapult}
+
+To reach full $h_{k_j}^2 \omega_{j-1}$ amplification per checkpoint globally, we equip each plane $P_j$ with a \emph{strictly} $1$-cocoercive rotation $F^{(j)}(z) = \varepsilon_j z + \omega_j J z$ (with positive radial slack $(\varepsilon_j - \varepsilon_j^2 - \omega_j^2)\norm{z}^2$, Lean theorem \texttt{coco\us strict\us rot\us slack}) using
+\begin{equation}
+  \varepsilon_j := \min\!\left(0.10,\; \frac{0.04}{\max(1, B_j)},\; \frac{0.04}{\max(1, h_{k_{j+1}})}\right), \qquad
+  \omega_j := \min\!\left(\frac{1}{2}\sqrt{\varepsilon_j},\; \frac{0.10}{\max(1, B_j + h_{k_{j+1}})}\right),
+  \label{eq:fh_params}
+\end{equation}
+and midpoint kick $g_{k_j}^m := \frac{\varepsilon_{j-1}}{2} z_{k_j}^{(j-1)} - \frac{h_{k_j}-1}{2}\omega_{j-1} J z_{k_j}^{(j-1)} + c_j e_{2j}$ with $c_j := \frac{1}{4}\sqrt{h_{k_j}^2 - 1}\,\omega_{j-1}\norm{z_{k_j}^{(j-1)}}$ ($c_{\mathrm{sc}} = 0.50$).
+
+\begin{lemma}[Complete All-Pairs $1$-Cocoercivity of the Full-$H^2$ Catapult under Exact Quadratic Gap]
+\label{lem:fh_allpairs}
+Let $C_{\mathrm{coco}} := 2000$. Suppose checkpoints $k_1 < \dots < k_M$ satisfy for every $j \in \{1, \dots, M\}$ (with $h_{k_{M+1}} := 0$):
+\begin{equation}
+  h_{k_j} \ge 100, \qquad
+  \max_{t \in \mathcal{I}_{j-1}} h_t \le h_{k_j}, \qquad
+  h_{k_j}^2 \ge C_{\mathrm{coco}} \max\bigl(1,\; B_{j-1},\; B_j,\; h_{k_{j+1}}\bigr).
+  \label{eq:fh_suff}
+\end{equation}
+Then the trajectory of~\eqref{eq:fh_params} is strictly pairwise $1$-cocoercive across all $(2T + 2)^2$ pairs (including all non-adjacent blocks and all in-block midpoints), extends globally to a $1$-cocoercive operator $F : \R^{2M+2} \to \R^{2M+2}$, and satisfies
+\begin{equation}
+  \norm{F(z_T)}^2 \ge \left(\frac{1}{25}\right)^{M+1} \omega_M^2 \prod_{j=1}^M \bigl(h_{k_j}^4 \omega_{j-1}^2\bigr).
+  \label{eq:fh_gain}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Since $B_j \varepsilon_j \le 0.04$ and $B_j \omega_j \le 0.10$, every plane $P_j$ rotates by at most $0.11$ radians and decays in squared radius by at least $e^{-0.18} > 0.83$ across $\mathcal{I}_j$. Also $\varepsilon_j \le 0.10$ and $\omega_j \le \frac{1}{2}\sqrt{\varepsilon_j}$ guarantee radial slack $\varepsilon_j - \varepsilon_j^2 - \omega_j^2 \ge 0.65\,\varepsilon_j$, so every point in block $j$ carries positive radial slack $\mathrm{slack}_j \ge 0.65 \cdot 0.83\,\varepsilon_j r_{\mathrm{init}, j}^2 > 0.50\,\varepsilon_j r_{\mathrm{init}, j}^2$. Moreover, at checkpoint $j$, $r_{\mathrm{init}, j}^2 = h_{k_j}^2 c_j^2 \ge 0.062 h_{k_j}^4 \omega_{j-1}^2 r_{\mathrm{end}, j-1}^2$.
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \emph{Same block $s$ (and vs.\ origin):} Strictly $1$-cocoercive linear map $F^{(s)}$; $\Delta_{\mathrm{coco}} \ge 0.65\varepsilon_s\norm{\Delta z}^2 \ge 0$.
+  \item \emph{Midpoint $(w_{k_j}, g_{k_j}^m)$ vs.\ origin, predecessor $(z_{k_j}, g_{k_j})$, and same-block points $t \in \mathcal{I}_{j-1}$:} By Lean theorem \texttt{coco\us full\us h2\us constraints} at $\nu = \varepsilon_{j-1}/2$ (with $h_{k_j}\varepsilon_{j-1} \le 0.04$), both $(0,0)$ and $(z_{k_j}, g_{k_j})$ have slack $\ge \frac{3}{16}(h_{k_j}^2 - 1)\omega_{j-1}^2 r_{k_j}^2 > 0.187 h_{k_j}^2\omega_{j-1}^2 r_{k_j}^2$. For any earlier iterate $z_t \in \mathcal{I}_{j-1}$, $z_t$ is counterclockwise of $z_{k_j}$, so $\ip{z_{k_j} - z_t}{-\frac{h_{k_j}-1}{2}\omega_{j-1} J z_{k_j}} \ge 0$ helps! For any earlier midpoint $w_t \in \mathcal{I}_{j-1}$, the worst-case tangential overshoot $z_{t+1} - w_t = h_t^2(\varepsilon_{j-1}^2 - \omega_{j-1}^2)z_t + 2 h_t^2 \varepsilon_{j-1}\omega_{j-1} J z_t$ produces a negative cross term $-h_t^2 h_{k_j} \varepsilon_{j-1}\omega_{j-1}^2 r_{k_j}^2$. By~\eqref{eq:fh_params} and~\eqref{eq:fh_suff}, $h_t \le \min(B_{j-1}, h_{k_j})$ implies $h_t^2 \varepsilon_{j-1} \le 0.04 h_t \le 0.04 h_{k_j}$, so the total perturbation across $\mathcal{I}_{j-1}$ is at most $0.06 h_{k_j}^2\omega_{j-1}^2 r_{k_j}^2 < 0.187 h_{k_j}^2\omega_{j-1}^2 r_{k_j}^2$, leaving strict positive slack!
+  \item \emph{Cross-block regular pairs $(t \in \mathcal{I}_s, t' \in \mathcal{I}_l)$ for ALL $0 \le s < l \le M$ (adjacent and non-adjacent!):} On plane $P_s$, the frozen state $z_{k_{s+1}+1}^{(s)} = (1 - \frac{h\varepsilon_s}{2}) z_k + \frac{h(h-1)}{2}\omega_s J z_k$ ($h = h_{k_{s+1}}$) induces a deficit bounded by
+  \[
+    \mathrm{deficit}_s \le \bigl(\varepsilon_s + \tfrac{1}{2} h_{k_{s+1}}^2\omega_s^2\bigr) e^{0.18} r_{k_{s+1}}^2
+    \le 1.2\bigl(\varepsilon_s + \tfrac{1}{2} h_{k_{s+1}}^2\omega_s^2\bigr) r_{k_{s+1}}^2.
+  \]
+  Meanwhile, on plane $P_{s+1}$, since $\varepsilon_{s+1} = \min(0.10, \frac{0.04}{\max(1, B_{s+1})}, \frac{0.04}{\max(1, h_{k_{s+2}})}) \ge \frac{0.04 C_{\mathrm{coco}}}{h_{k_{s+1}}^2} = \frac{80}{h_{k_{s+1}}^2}$ by~\eqref{eq:fh_suff}, we obtain
+  \[
+    \mathrm{slack}_{s+1} \ge 0.50\,\varepsilon_{s+1} \cdot 0.062\,h_{k_{s+1}}^4 \omega_s^2 r_{k_{s+1}}^2
+    \ge 2.48\,h_{k_{s+1}}^2 \omega_s^2 r_{k_{s+1}}^2.
+  \]
+  Furthermore, $\omega_s = \min(\frac{1}{2}\sqrt{\varepsilon_s}, \frac{0.10}{\max(1, B_s + h_{k_{s+1}})})$ together with $h_{k_{s+1}}^2 \ge 2000\max(1, B_s, h_{k_{s+1}})$ ensures $h_{k_{s+1}}^2 \omega_s^2 \ge \min(\frac{1}{4} h_{k_{s+1}}^2 \varepsilon_s, \frac{0.01 h_{k_{s+1}}^2}{(B_s + h_{k_{s+1}})^2}) \ge 10\,\varepsilon_s$ (since $\varepsilon_s \le \frac{0.04}{\max(1, B_s, h_{k_{s+1}})}$ and $B_s + h_{k_{s+1}} \le 2\max(B_s, h_{k_{s+1}})$). Thus $\mathrm{deficit}_s \le 1.2(0.10 + 0.50) h_{k_{s+1}}^2 \omega_s^2 r_{k_{s+1}}^2 = 0.72 h_{k_{s+1}}^2\omega_s^2 r_{k_{s+1}}^2 < \mathrm{slack}_{s+1}$!
+  Crucially, for \emph{non-adjacent} blocks $l \ge s + 2$, the same inequality at step $l$ yields
+  \[
+    \mathrm{slack}_l \ge 2.48\,h_{k_l}^2 \omega_{l-1}^2 r_{\mathrm{end}, l-1}^2 \ge 24.8\,\varepsilon_{l-1} r_{\mathrm{end}, l-1}^2 \ge 20\,\mathrm{slack}_{l-1},
+  \]
+  so $\mathrm{slack}_l$ grows monotonically by at least $20\times$ per checkpoint and strictly dominates $\mathrm{deficit}_s$ for \emph{every} $0 \le s < l \le M$!
+  \item \emph{Cross-block pairs involving catapult midpoints $(w_{k_j}, g_{k_j}^m)$:} Against earlier blocks $s < j-1$, $P_{j-1}\oplus P_j$ provides $+0.187 h_{k_j}^2\omega_{j-1}^2 r_{k_j}^2 \ge 1.8\,\mathrm{slack}_{j-1} > \mathrm{deficit}_s$. Against later points $t' > k_j$ (block $j$ or $l > j$), plane $P_j$ provides $+0.70 h_{k_j} c_j^2 \ge 0.043 h_{k_j}^3 \omega_{j-1}^2 r_{k_j}^2 \gg 0.5 h_{k_j}^2\omega_{j-1}^2 r_{k_j}^2$ (for $h_{k_j} \ge 100$), dominating any plane-$P_{j-1}$ cross term.
+\end{enumerate}
+Global extension follows from Lemma~\ref{lem:kirszbraun}, and chaining the $M+1$ block decays ($\ge 0.83$) with $h_{k_j}^2 c_j^2 \ge 0.062 h_{k_j}^4 \omega_{j-1}^2 r_{k_j}^2$ yields~\eqref{eq:fh_gain}.
+\end{proof}
+
+\subsection{Main Global Impossibility Theorem and Power-Law Corollary}
+
+\begin{definition}[$C_{\mathrm{bal}}$-Quadratically Regular Schedules]
+\label{def:balanced}
+Let $C_{\mathrm{coco}} = 2000$. A schedule $h \in \R_{\ge 0}^T$ is \emph{$C_{\mathrm{bal}}$-quadratically regular} (for a constant $C_{\mathrm{bal}} \ge 1$) if for every threshold $H \ge 100$ whose super-level set $S_H := \{t : h_t > H\}$ has size $M' \ge \lceil 2\log_2 T\rceil$ and satisfies $M' H^2 \ge 30 C_{\mathrm{bal}} C_{\mathrm{coco}} T$, the inter-checkpoint blocks satisfy $\max_{0 \le j \le M'} B_j \le C_{\mathrm{bal}} \frac{1}{M'}\sum_{t \notin S_H} h_t$ and consecutive checkpoints satisfy the strict quadratic jump bound $h_{k_{j+1}} \le \frac{1}{C_{\mathrm{coco}}} h_{k_j}^2$ ($1 \le j \le M' - 1$).
+\end{definition}
+Note that Definition~\ref{def:balanced} enforces $h_{k_{j+1}} \le \frac{1}{C_{\mathrm{coco}}} h_{k_j}^2$ only on heavy-energy thresholds $H \ge 100$ (never at $H = 4$), and applies directly to uniform-gap, cyclic, and bounded-aspect-ratio long-step schedules. Heavy-tailed power-law schedules (whose largest step $h_{(1)}$ exceeds $H^2/C_{\mathrm{coco}}$ at moderate $H$) are handled separately at their natural high threshold in Corollary~\ref{cor:power_law} below.
+
+\begin{theorem}[Global $1$-Cocoercive and Monotone $1$-Lipschitz Impossibility]
+\label{thm:kirszbraun}
+There exist absolute constants $c_{3a}, c'_{3a} > 0$ and constants $c_{3b}, c'_{3b} > 0$ (depending only on $C_{\mathrm{bal}}$) such that for all $T \ge 16$:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{(Unconditional Global Impossibility---Zero Balance Assumption.)} For \emph{every} nonnegative equal-stepsize schedule $h \in \R_{\ge 0}^T$,
+  \begin{equation}
+    \Vmono(h) \ge \frac{c_{3a}}{T^{4/3} (\log_2 T)^{8/3}}, \qquad
+    \Vcoco(h) \ge \frac{c'_{3a}}{T^{4/3} (\log_2 T)^{17/3}}.
+    \label{eq:thm3a}
+  \end{equation}
+  \item \textbf{(Sharp Global $\Omegatilde(T^{-1})$ Impossibility on Quadratically Regular Schedules.)} For every $C_{\mathrm{bal}}$-quadratically regular schedule $h \in \R_{\ge 0}^T$,
+  \begin{equation}
+    \Vmono(h) \ge \frac{c_{3b}(C_{\mathrm{bal}})}{T (\log_2 T)^3}, \qquad
+    \Vcoco(h) \ge \frac{c'_{3b}(C_{\mathrm{bal}})}{T (\log_2 T)^6}.
+    \label{eq:thm3b}
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\textbf{Part 1 ($\Vmono$ and $\Vcoco$ proved independently!).} Set $M_0 := \lceil 2\log_2 T\rceil$ and $\Lambda_1 := C_0 (\log_2 T)^{2/3}$ for a sufficiently large absolute constant $C_0$.
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \emph{For $\Vmono(h)$:} Assume $\Vlin(h) \le 1$ (valid WLOG since $\Vmono \ge \Vlin$). By Theorem~\ref{thm:linear_pj}(3), $\sum_{h_t \le T/\ln T} h_t \le 10 T$. If $h_{(M_0)} \le 32$ or $T_{M_0} \le \Lambda_1 T^{4/3}$, Lemma~\ref{lem:tail_energy} gives $\Vmono(h) \ge \Vlin(h) \ge [4\binom{M_0+2}{2}\max(1024 T, C_0 T^{4/3}(\log_2 T)^{2/3})]^{-1} = \Omega(T^{-4/3}(\log_2 T)^{-8/3})$.
+  \item \emph{For $\Vcoco(h)$:} Assume $\Vcoco(h) \le 1$ (valid WLOG---with \emph{zero} assumption on $\Vlin(h)$!). By Proposition~\ref{prop:coco_spectral}(3), $\sum_{h_t \le T/\ln T} h_t \le 25 T$. If $h_{(M_0)} \le 32$ or $S_{\mathrm{coco}, M_0} \le 2\Lambda_1 T^{4/3}$, Lemma~\ref{lem:coco_tail}(2) gives $\Vcoco(h) \ge [4\binom{M_0+5}{5}\max(1088 T, 2 C_0 T^{4/3}(\log_2 T)^{2/3})]^{-1} = \Omega(T^{-4/3}(\log_2 T)^{-17/3})$. Otherwise, $S_{\mathrm{coco}, M_0} > 2\Lambda_1 T^{4/3}$ and $2\sum_{k > M_0} h_{(k)} \le 50 T \ll \Lambda_1 T^{4/3}$ (for $T \ge T_0$), forcing quadratic tail energy $T_{M_0} = \sum_{k > M_0} h_{(k)}^2 > \Lambda_1 T^{4/3}$!
+\end{itemize}
+In \emph{both} cases, it remains to handle $h_{(M_0)} > 32$ and $T_{M_0} > C_0 T^{4/3}(\log_2 T)^{2/3}$ with $\sum_{h_t \le T/\ln T} h_t \le 25 T$. If $h_{(M_0)} > T/\ln T$, running Lemma~\ref{lem:zd_allpairs} on $S_{\mathrm{huge}} = \{t : h_t > T/\ln T\}$ ($|S_{\mathrm{huge}}| \ge M_0$) gives $\Omega(\sqrt{T}/(\ln T)^{3/2}) \gg 1$ per checkpoint and $\norm{F(z_T)}^2 \gg 1$. Otherwise $32 < h_{(M_0)} \le T/\ln T$. Dyadic pigeonholing on $\{k > M_0 : h_{(k)} > 32\}$ yields a bucket $D_{\ell^*}$ with $H = 2^{\ell^*} \ge 32$ (note $2^5 = 32$) and $M = |D_{\ell^*}|$ satisfying $M H^2 \ge \frac{C_0 T^{4/3}}{5 (\log_2 T)^{1/3}}$. Set $S_{\mathrm{pick}} := D_{\ell^*} \cup \{1, \dots, M_0\}$ of size $M' = M + M_0 \ge M_0$. By $(M' H^{3/2})^4 = M'(M' H^2)^3$,
+\[
+  M' H^{3/2} \ge M_0^{1/4} (M H^2)^{3/4} \ge \left(\frac{2^{1/3} C_0}{5}\right)^{3/4} T.
+\]
+Crucially, for every checkpoint $k_j \in S_{\mathrm{pick}}$ we have $h_{k_j} > H$, and the checkpoint-gain function
+\[
+  x \;\longmapsto\; x^{3/2}\min\!\left(0.12,\;\frac{0.25}{\max(1, B_{j-1} + x)},\;\frac{0.15}{\sqrt{x}}\right)
+\]
+is strictly increasing on $x > 0$ (since $x^{3/2}/(B+x)$ and $x^{3/2}/\sqrt{x} = x$ are strictly increasing!). Therefore we may replace $h_{k_j}$ by $H$ inside every checkpoint factor of~\eqref{eq:zd_gain} \emph{before} applying AM--GM (requiring no upper bound on the top steps $h_{(1)}, \dots, h_{(M_0-1)}$!). Defining $\tilde{A}_{j-1} := 9 + 4(B_{j-1} + H) + 7\sqrt{H}$ ($1 \le j \le M'$) and $\tilde{A}_{M'} := 9 + 4 B_{M'}$, we have $\sum_{j=0}^{M'} B_j \le 25 T$ and $M' H \le 25 T + M_0(T/\ln T) \le 29 T$, so $\sum_{j=0}^{M'} \tilde{A}_j \le C_1 T$. Applying AM--GM to Lemma~\ref{lem:zd_allpairs}~\eqref{eq:zd_gain} yields
+\[
+  \norm{F(z_T)}^2 \ge \frac{c_1 (M'+1)^2}{T^2}\left(c_2 \frac{(M'+1) H^{3/2}}{T}\right)^{2 M'} \ge \frac{c_1}{T^2} \cdot 4^{M_0} = \Omega(T^2) \gg 1
+\]
+for $C_0$ large enough that $c_2 (2^{1/3} C_0 / 5)^{3/4} \ge 2$.
+
+\textbf{Part 2.} Repeat Part~1 with $\Lambda_0 := C_0(C_{\mathrm{bal}})\log_2 T$ and cutoff $H \ge 100$ (using $2^7 = 128$ for dyadic buckets). If $h_{(M_0)} \le 128$ or $T_{M_0} \le \Lambda_0 T$ (resp.\ $S_{\mathrm{coco}, M_0} \le 2\Lambda_0 T$), Lemma~\ref{lem:tail_energy} gives $\Vmono(h) = \Omega(T^{-1}(\log_2 T)^{-3})$ and Lemma~\ref{lem:coco_tail}(2) gives $\Vcoco(h) = \Omega(T^{-1}(\log_2 T)^{-6})$. Otherwise, dyadic pigeonholing yields $H = 2^{\ell^*} \ge 128$ whose super-level set $S_H = \{t : h_t > H\}$ has size $M' \ge M_0$ and $M' H^2 \ge 30 C_{\mathrm{bal}} C_{\mathrm{coco}} T$. Every non-checkpoint step satisfies $h_t \le H < h_{k_j}$ automatically, and by Definition~\ref{def:balanced}, every block satisfies $B_j \le C_{\mathrm{bal}} \frac{25 T}{M'} \le \frac{H^2}{C_{\mathrm{coco}}} \le \frac{h_{k_j}^2}{C_{\mathrm{coco}}}$ and $h_{k_{j+1}} \le \frac{1}{C_{\mathrm{coco}}} h_{k_j}^2$. Thus all hypotheses~\eqref{eq:fh_suff} of Lemma~\ref{lem:fh_allpairs} hold, and~\eqref{eq:fh_gain} yields $\norm{F(z_T)}^2 = \Omega(T^2) \gg 1$.
+\end{proof}
+
+\begin{corollary}[Asymptotic Global $1$-Cocoercive Divergence of Mellin $r=1$ and Silver Stepsizes]
+\label{cor:power_law}
+For both the Mellin $r=1$ (bit-reversal) schedule ($h_{(k)} = \Theta((T/k)^{2/3})$) and the Altschuler--Parrilo Silver stepsize schedule ($T = 2^n - 1$, $h_{(k)} = \Theta((T/k)^{\alpha_S})$ with $\alpha_S = \log_2(1+\sqrt{2}) \approx 1.2716$), there exists a single high threshold $H = T^\theta$ ($\theta = 0.36$ for Mellin $r=1$; $\theta = 0.72$ for Silver) such that for all sufficiently large $T$, the super-level set $S_H = \{t : h_t > H\}$ satisfies all exact sufficiency hypotheses~\eqref{eq:fh_suff} of Lemma~\ref{lem:fh_allpairs} with polynomial margin $T^{\Omega(1)} \to \infty$, proving
+\[
+  \Vmono(h) \ge \Vcoco(h) = \Omega(T^2) \longrightarrow \infty \qquad (T \to \infty).
+\]
+\end{corollary}
+\begin{proof}
+For Mellin $r=1$ at $H = T^{0.36}$: $M' = |S_H| = \Theta(T^{1 - 0.54}) = \Theta(T^{0.46}) \gg 2\log_2 T$; bit-reversal interleaving ensures $\max_j B_j = \Theta(T/M') = \Theta(T^{0.54})$; meanwhile $h_{k_j}^2 \ge H^2 = T^{0.72}$, which polynomially dominates both $B_j = \Theta(T^{0.54})$ (margin $T^{0.18}$) and $h_{(1)} = \Theta(T^{2/3})$ (margin $T^{0.053}$). For Silver at $H = T^{0.72}$: $M' = 2^m - 1 = \Theta(T^{1 - 0.72/\alpha_S}) = \Theta(T^{0.434}) \gg 2\log_2 T$; each inter-checkpoint block is an identical $(n-m)$-level Silver sub-schedule of total sum $B_j = \Theta(H) = \Theta(T^{0.72})$; meanwhile $H^2 = T^{1.44}$ polynomially dominates both $B_j = \Theta(T^{0.72})$ (margin $T^{0.72}$) and $h_{(1)} = \Theta(T^{1.2716})$ (margin $T^{0.168}$). In both cases, every in-block step is $\le H < h_{k_j}$, so Lemma~\ref{lem:fh_allpairs} applies for all sufficiently large $T$ and yields $\norm{F(z_T)}^2 = \Omega(T^2)$.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+\textbf{Catapult Construction} & \textbf{Schedule Instance} & \textbf{$M$} & \textbf{$\|F(z_T)\|^2$} & \textbf{Max Rel.\ Viol.} & \textbf{Global?} \\
+\midrule
+Pairwise $\pi/2$ (Thm.~\ref{thm:pi2_pep})$^\dagger$ & Even $T=64$, $H=2.5$ & $8$ & $2.107 \times 10^{-1}$ & $1.1 \times 10^{-16}$ & PEP \\
+Pairwise $\pi/2$ (Thm.~\ref{thm:pi2_pep})$^\dagger$ & Even $T=64$, $H=2.5$ & $16$ & $3.162 \times 10^{6}$ & $3.7 \times 10^{-17}$ & PEP \\
+Pairwise $\pi/2$ (Thm.~\ref{thm:pi2_pep})$^\dagger$ & Mellin $r=1$, $T=2048$ & $24$ & $8.439 \times 10^{0}$ & $0.0 \times 10^{0}$ & PEP \\
+Pairwise $\pi/2$ (Thm.~\ref{thm:pi2_pep})$^\dagger$ & Mellin $r=1$, $T=4096$ & $24$ & $2.562 \times 10^{6}$ & $0.0 \times 10^{0}$ & PEP \\
+\midrule
+Zero-Def.\ $1$-Coco.\ (Lem.~\ref{lem:zd_allpairs}) & Even $T=64$, $H=50$ & $8$ & $1.379 \times 10^{6}$ & $5.1 \times 10^{-16}$ & Yes (Kirsz.) \\
+Zero-Def.\ $1$-Coco.\ (Lem.~\ref{lem:zd_allpairs}) & Sched.\ Z, $T=500$, $H=50$ & $8$ & $8.293 \times 10^{2}$ & $6.6 \times 10^{-14}$ & Yes (Kirsz.) \\
+Zero-Def.\ Fuzz (analytic params) & 103 extreme schedules & $1$--$5$ & --- & $1.6 \times 10^{-15}$ & Yes (Kirsz.) \\
+\midrule
+Full-$H^2$ $1$-Coco.\ (Lem.~\ref{lem:fh_allpairs})$^\ddagger$ & Even $T=200$, $H=40$ & $8$ & $3.119 \times 10^{11}$ & $0.0$ (bit-exact) & Yes (Kirsz.) \\
+Full-$H^2$ $1$-Coco.\ (Lem.~\ref{lem:fh_allpairs})$^\ddagger$ & Sched.\ Z, $T=200$, $H=120$ & $4$ & $4.988 \times 10^{7}$ & $0.0$ (bit-exact) & Yes (Kirsz.) \\
+Full-$H^2$ Fuzz (analytic~\eqref{eq:fh_params}--\eqref{eq:fh_suff}) & 100 extreme schedules & $2$--$5$ & --- & $0.0$ (bit-exact) & Yes (Kirsz.) \\
+\bottomrule
+\end{tabular}
+\caption{Exact all-pairs verification of our chained catapult constructions (\texttt{src/verify\_all.py}). $^\dagger$Finite-$T$ $\pi/2$ rows use the tighter bisection frequency selection ($\theta_{\max}=1.40, c_{\mathrm{sc}}=0.98$) of \texttt{src/catapults.py} rather than the conservative analytic formula~\eqref{eq:pi2_omega}. $^\ddagger$Finite-$T$ Full-$H^2$ rows use $\varepsilon_{\mathrm{coeff}}=0.40, \omega_{\mathrm{coeff}}=0.90, c_{\mathrm{sc}}=0.65$; the conservative analytic rules~\eqref{eq:zd_omega} and~\eqref{eq:fh_params}--\eqref{eq:fh_suff} pass 203/203 adversarial fuzz schedules with zero geometric violations.}
+\label{tab:catapult_results}
+\end{table}
+
+% ==============================================================================
+\section{Theorem 4: Explicit Closed-Form $C^{1,1}$ Convex--Concave Saddle and 1D Collapse}
+\label{sec:theorem4}
+% ==============================================================================
+
+While Kirszbraun's theorem guarantees existence of global $1$-cocoercive operators in Theorem~\ref{thm:kirszbraun}, practitioners naturally ask whether concrete, elementary, closed-form min--max objectives $\min_x \max_y \Phi(x,y)$ already destroy superlinear Extragradient schedules. We answer this affirmatively with two explicit closed-form constructions.
+
+\begin{theorem}[Explicit Closed-Form $C^{1,1}$ Global Saddle and 1D Smooth Convex Witnesses]
+\label{thm:explicit_saddle}
+The following explicit closed-form functions satisfy global monotonicity and $1$-Lipschitzness:
+\begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
+  \item \textbf{(Alternating Disjoint Huber-Clipped Saddle in $\R^{2M+2}$.)} Let $x, y \in \R^{M+1}$, $s_j = (-1)^j$, $c_1 \ge 0$, $c_1^2 + c_2^2 = 1$, $\omega_j \in (0, 1)$, $\delta_j > 0$, $\tau_j > 0$, and $L_H := 1 - \max_{0 \le j \le M} \omega_j$. Define the Huber-clipped hinge $\psi_\delta(u) := \int_0^u \min(\delta, \max(0, v))\,dv$ and the $C^{1,1}$ saddle function
+  \begin{equation}
+  \begin{aligned}
+    \Phi(x,y) &:= \sum_{j=0}^M \omega_j s_j x_j y_j
+    - \sum_{\substack{1 \le j \le M \\ j\text{ odd}}} L_H \psi_{\delta_j}\!\bigl(c_1(y_{j-1} - \tau_j) + c_2 y_j\bigr) \\
+    &\qquad + \sum_{\substack{1 \le j \le M \\ j\text{ even}}} L_H \psi_{\delta_j}\!\bigl(c_1(x_{j-1} - \tau_j) + c_2 x_j\bigr).
+  \end{aligned}
+    \label{eq:explicit_saddle}
+  \end{equation}
+  Then $\Phi$ is globally convex in $x$ and globally concave in $y$ on $\R^{M+1} \times \R^{M+1}$; its saddle operator $F_\Phi(x,y) = (\nabla_x \Phi, -\nabla_y \Phi)$ is globally monotone, globally $1$-Lipschitz on all of $\R^{2M+2}$, and satisfies $F_\Phi(0,0) = 0$.
+  \item \textbf{(Sharp 2D Single-Hinge Saddle.)} In $d = 2$, $\Phi_{\mathrm{2D}}(x,y) := \omega x y - \frac{a}{2}((y - \tau)_+)^2$ ($\tau \ge 0$) has globally monotone and globally $1$-Lipschitz saddle operator on $\R^2$ if and only if $0 \le a \le 1 - \omega^2$.
+  \item \textbf{(1D $1$-Smooth Convex Asymmetric Quadratic.)} For $\mu \in (0, 1]$, $f_\mu(x) := \frac{\mu}{2} x_+^2 + \frac{1}{2} x_-^2$ is globally $1$-smooth and convex (hence $f_\mu'$ is globally $1$-cocoercive on $\R$). Whenever $x_t \ge 0$ and the midpoint $w_t = x_t - \alpha_t \mu x_t < 0$ crosses zero, the EG update satisfies the exact amplification law
+  \begin{equation}
+    x_{t+1} = (1 - \beta_t + \alpha_t \beta_t \mu)\,x_t.
+    \label{eq:1d_flip}
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\textbf{Part 1.} Because $\psi_\delta$ is convex with derivative $\psi_\delta'(u) = \mathrm{clip}_{[0,\delta]}(u)$ that is monotone and $1$-Lipschitz on $\R$ (Lean theorem \texttt{huber\us clip\us cocoercive}), $\Phi$ is globally convex--concave and $F_\Phi$ is globally monotone. Alternating parity guarantees that every odd hinge acts on a disjoint pair $(y_{j-1}, y_j)$ and every even hinge acts on a disjoint pair $(x_{j-1}, x_j)$, so the nonlinear hinge operator $H = (H_x(x), H_y(y))$ is block-diagonal with Lipschitz constant $L_H = 1 - \omega_{\max}$. Writing $\Delta F_\Phi = (\Delta H_x + \Omega \Delta y,\, \Delta H_y - \Omega \Delta x)$ with $\norm{\Omega}_{\mathrm{op}} = \omega_{\max}$, Lean theorem \texttt{saddle\us block\us 1lip} yields
+\begin{align*}
+  \norm{\Delta F_\Phi}^2
+  &\le (L_H \norm{\Delta x} + \omega_{\max}\norm{\Delta y})^2 + (\omega_{\max}\norm{\Delta x} + L_H \norm{\Delta y})^2 \\
+  &\le (L_H + \omega_{\max})^2 (\norm{\Delta x}^2 + \norm{\Delta y}^2) = \norm{\Delta z}^2.
+\end{align*}
+Since $c_1 \ge 0$ and $\tau_j > 0$, at $(0,0)$ every hinge argument $-c_1 \tau_j \le 0$ is inactive (Lean theorem \texttt{huber\us clip\us zero\us of\us nonpos}), giving $F_\Phi(0,0) = 0$.
+
+\textbf{Part 2.} On $y > \tau$, $F_{\mathrm{2D}}$ is affine with matrix $M = \begin{psmallmatrix} 0 & \omega \\ -\omega & a \end{psmallmatrix}$. Its operator norm satisfies $\norm{M}_{\mathrm{op}} \le 1$ iff $0 \le a \le 1 - \omega^2$, proved by the exact sum-of-squares identity (Lean theorem \texttt{saddle\us 2d\us sharp\us 1lip\us nonneg}):
+\[
+  (1 - \omega^2)\bigl(\norm{u}^2 - \norm{M u}^2\bigr) = \bigl((1-\omega^2)u_1 + a\omega u_2\bigr)^2 + \bigl((1-\omega^2)^2 - a^2\bigr)u_2^2 \ge 0.
+\]
+Global $1$-Lipschitzness across $y = \tau$ follows by integrating the directional Jacobian along segments.
+
+\textbf{Part 3.} Machine-checked in Lean~4 (\texttt{asym\us 1d\us cocoercive}, \texttt{asym\us 1d\us sign\us flip\us step}).
+\end{proof}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{../figures/fig3_explicit_saddle_and_1d_blowup.png}
+  \caption{\textbf{(a)} The explicit closed-form $C^{1,1}$ globally convex--concave saddle $\Phi(x,y)$~\eqref{eq:explicit_saddle} crosses Mellin $r=1$'s linear bound at $T=512$ and breaks it by $472.9\times$ at $T=2048$ ($3.870 \times 10^{-2}$ vs.\ $8.185 \times 10^{-5}$), while the Huber-clipped variant maintains exact single-firing hinges $f_{\mathrm{next}} = [1,\dots,1]$. \textbf{(b)} In $d = 1$ ($1$-smooth convex $f_\mu$) and $d = 2$ (sharp hinge saddle $\tau = 0$), Hurwitz-Reflected EAG collapses exponentially to $2.87 \times 10^5$ at $T=512$ (and $55.2\times$ linear at $T=128$ in 2D), while Mellin $r=1$ stays stable at $O(T^{-2})$ in 1D.}
+  \label{fig:explicit}
+\end{figure}
+
+\subsection{Verified Collapse of Mellin $r=1$ and Hurwitz-Reflected EAG}
+
+Figure~\ref{fig:explicit} and Table~\ref{tab:explicit_results} summarize the verified empirical performance of~\eqref{eq:explicit_saddle} and~\eqref{eq:1d_flip}:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Mellin $r=1$ on $\Phi(x,y)$:} Crosses Mellin's linear rate around $T = 512$, exceeds it by $10.06\times$ at $T = 1024$ ($2.059 \times 10^{-3}$ vs.\ $2.046 \times 10^{-4}$), and breaks it by \textbf{$472.87\times$} at $T = 2048$ ($3.870 \times 10^{-2}$ vs.\ $8.185 \times 10^{-5}$). With Huber clipping, every hinge fires \emph{exactly once} ($f_{\mathrm{next}} = [1,1,1,1]$ at $T=2048$). On clustered Schedule~Z ($M=8$ early steps of size $25$), Huber-clipped $\Phi(x,y)$ explodes the terminal plane norm to $3.41 \times 10^{17}$ ($T=200$), $1.04 \times 10^{16}$ ($T=1000$), and $3.96 \times 10^{14}$ ($T=5000$) with exact single-firing counts $[1,1,1,1,1,1,1,1]$ and zero violations across 50{,}000 random test pairs.
+  \item \textbf{Hurwitz-Reflected EAG on 1D convex $f_\mu$ and 2D hinge saddle:} Because $\alpha_{\max} \sim T^2$ ($\alpha_{\max} = 4491.5$ at $T=512$) while $\beta_t \approx 0.4$,~\eqref{eq:1d_flip} explodes $\|f_\mu'(x_T)\|^2$ to \textbf{$2.874 \times 10^5$} at $T=512$ ($4.77 \times 10^9\times$ above its linear $O(T^{-2})$ rate), while Mellin $r=1$ stays stable at $O(T^{-2})$ in 1D ($T^2\|f_\mu'(x_T)\|^2 = 0.160$ at $T=512$).
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}rcccccc@{}}
+\toprule
+& \multicolumn{3}{c}{\textbf{Mellin $r=1$ on Explicit $C^{1,1}$ Saddle $\Phi(x,y)$}} & \multicolumn{3}{c}{\textbf{Hurwitz-Ref.\ EAG on 1D $f_\mu$ / 2D Hinge}} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+$T$ & Linear $V_{\mathrm{lin}}$ & Explicit $\Phi(x,y)$ & Ratio & Linear $V_{\mathrm{lin}}$ & 1D Convex $f_\mu$ & 2D Hinge ($\tau\!=\!0$) \\
+\midrule
+$64$   & --- & --- & --- & $3.518 \times 10^{-3}$ & $2.841 \times 10^{-3}$ & $4.702 \times 10^{-3}$ ($1.34\times$) \\
+$128$  & $2.775 \times 10^{-3}$ & $8.213 \times 10^{-4}$ & $0.30\times$ & $9.259 \times 10^{-4}$ & $1.629 \times 10^{-2}$ & $5.111 \times 10^{-2}$ ($55.2\times$) \\
+$256$  & $1.189 \times 10^{-3}$ & $6.223 \times 10^{-4}$ & $0.52\times$ & $2.377 \times 10^{-4}$ & $2.554 \times 10^{0}$  & $2.054 \times 10^{-3}$ ($8.64\times$) \\
+$512$  & $4.975 \times 10^{-4}$ & $4.277 \times 10^{-4}$ & $0.86\times$ & $6.022 \times 10^{-5}$ & $2.874 \times 10^{5}$  & --- \\
+$1024$ & $2.046 \times 10^{-4}$ & $2.059 \times 10^{-3}$ & $10.06\times$ & --- & --- & --- \\
+$2048$ & $8.185 \times 10^{-5}$ & $3.870 \times 10^{-2}$ & $\mathbf{472.87\times}$ & --- & --- & --- \\
+\bottomrule
+\end{tabular}
+\caption{Verified numerical performance of explicit closed-form nonlinear witnesses (\texttt{results/verified\_metrics.json}). All saddle checks confirm exact equilibrium $F_\Phi(0)=0$ and zero monotonicity/Lipschitz violations.}
+\label{tab:explicit_results}
+\end{table}
+
+% ==============================================================================
+\section{The Critical $h^{-2}$-Tail Frontier, Lean~4 Scope, and Open Problems}
+\label{sec:frontier}
+% ==============================================================================
+
+\subsection{The Critical $h^{-2}$-Tail Boundary}
+
+Theorems~\ref{thm:pi2_pep} and~\ref{thm:kirszbraun}(b) rule out every polynomial acceleration $O(T^{-1-\varepsilon})$ ($\varepsilon > 0$), leaving the razor's-edge regime of logarithmic tail energy $S = \Theta(T \log T)$. To probe this boundary, consider the midpoint-shifted \emph{critical $h^{-2}$-tail schedule} $h_{(k)} = \max(0.70, \sqrt{c T / (k - 0.5)})$ ($k = 1, \dots, T$) in van der Corput bit-reversal interleaving, whose tail satisfies $M H^2 \approx c T$ uniformly across all dyadic scales. Figure~\ref{fig:frontier} reveals two sharp phenomena:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Linear stability cliff ($c_{\mathrm{crit}} \approx 0.136$):} On linear skew-symmetric rotations, $c = 0.05$ achieves a genuine logarithmic improvement over constant EG ($T \cdot \Vlin$ drops monotonically from $0.688$ at $T=16$ to $0.442$ at $T=4096$), whereas $c = 0.15$ blows up catastrophically at $\omega = 1$ to $T \cdot \Vlin = 1.32 \times 10^{71}$ at $T = 4096$.
+  \item \textbf{Nonlinear 6D PEP eliminates even the logarithmic gain:} Evaluating 6D Burer--Monteiro monotone $1$-Lipschitz PEP at $T = 32$ (Figure~\ref{fig:frontier}(b)), even the stable critical schedule $c = 0.05$ suffers a $1.48\times$ nonlinear amplification that lifts $T \cdot V_{\mathrm{NL}} = 0.942$ strictly \emph{above} constant EG's $0.793$ (while $c = 0.07$ jumps to $1.095$, $1.89\times$, and Mellin $r=1$ jumps to $1.639$, $2.69\times$).
+\end{enumerate}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{../figures/fig4_critical_h2_frontier.png}
+  \caption{\textbf{(a)} Linear risk $T \cdot \Vlin$ of the critical $h^{-2}$-tail schedule $h_{(k)} = \max(0.70, \sqrt{cT/(k-0.5)})$: $c = 0.05$ beats Constant EG logarithmically linearly, while $c = 0.15$ crosses the stability cliff $c_{\mathrm{crit}} \approx 0.136$ and diverges to $1.3 \times 10^{71}$ at $T = 4096$. \textbf{(b)} At $T = 32$, 6D Burer--Monteiro nonlinear monotone $1$-Lipschitz PEP lifts even the linearly stable $h^{-2}$ schedules ($c=0.05, 0.07$) strictly above Constant EG ($0.942$ and $1.095$ vs.\ $0.793$).}
+  \label{fig:frontier}
+\end{figure}
+
+\subsection{Lean~4 Formal Verification Scope}
+
+All core algebraic, geometric, and spectral inequalities of this paper are formalized in a single self-contained Lean~4 file (\texttt{lean/NonlinearEGImpossibility.lean}, 1{,}228 lines, zero external dependencies, zero \texttt{sorry}, verified under Lean~4.37.1 with standard axioms \texttt{[propext, Classical.choice, Quot.sound]} only). Table~\ref{tab:lean_scope} transparently delineates machine-checked Lean~4 theorems (46 substantive theorems across Sections~1--8, plus 18 ordered-ring helpers = 64 total) versus analytic proofs and numerical checks in \texttt{src/verify\_all.py}.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.20}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}p{8.7cm}c@{}}
+\toprule
+\textbf{Paper Component} & \textbf{Key Lean~4 Theorems (\texttt{NonlinearEGImpossibility.lean})} & \textbf{Status} \\
+\midrule
+Thm.~\ref{thm:linear_pj}(1): Skew linear floor & \texttt{eg\us imag\us modulus\us sq}, \texttt{eg\us gamma\us le\us alpha\us sq}, \texttt{weierstrass\us prod\us lower\us bound}, \texttt{eg\us universal\us linear\us floor} & \textbf{Lean~4} \\
+Thm.~\ref{thm:linear_pj}(2)--(3): Skew Poisson--Jensen \& $\ell_1$-budget & Elementary real-calculus proof (Sec.~\ref{sec:theorem1}) + numerical check ($43$ pairs incl.\ $(1.9, 10^{-8})$) & Analytic + Num. \\
+Lem.~\ref{lem:tail_energy}: Skew $Q_1(x)$ tail bounds & \texttt{q1\us ge\us three\us quarters}, \texttt{q1\us ge\us seven\us of\us ge\us three}, \texttt{q1\us ge\us half\us sq\us plus\us one}, \texttt{two\us point\us q1\us product\us ge} & \textbf{Lean~4} + Anal. \\
+Prop.~\ref{prop:coco_spectral} \& Lem.~\ref{lem:coco_tail}: Native $1$-coco.\ floor, $\Psi_R(h)$, \& tail core & \texttt{coco\us rot\us modulus\us sq}, \texttt{coco\us rot\us ge\us linear}, \texttt{coco\us weierstrass\us floor}, \texttt{coco\us rot\us ge\us three\us sixteenths}, \texttt{coco\us rot\us ge\us 28\us at\us 6}, \texttt{coco\us rot\us ge\us quarter\us sq}, \texttt{coco\us rot\us ge\us four\us ninths\us of\us ge\us seven} & \textbf{Lean~4} + Anal. \\
+Prop.~\ref{prop:korpelevich}: Korpelevich identity & \texttt{korpelevich\us exact\us identity}, \texttt{korpelevich\us contraction\us le\us one}, \texttt{korpelevich\us expansion\us gt\us one} & \textbf{Lean~4} \\
+Lem.~\ref{lem:pi2_feas}: $\pi/2$-Angle catapult core & \texttt{pi2\us catapult\us mono\us origin}, \texttt{pi2\us catapult\us mono\us prev}, \texttt{pi2\us catapult\us lip\us prev}, \texttt{pi2\us catapult\us lip\us origin}, \texttt{pi2\us catapult\us post\us mono} & \textbf{Lean~4} + Anal. \\
+Lem.~\ref{lem:kirszbraun}, \ref{lem:zd_allpairs}, \ref{lem:fh_allpairs}: Kirszbraun \& $1$-coco.\ catapult cores & \texttt{kirszbraun\us equivalence}, \texttt{coco\us boundary\us rot\us exact}, \texttt{coco\us strict\us rot\us slack}, \texttt{coco\us full\us h2\us constraints}, \texttt{coco\us zero\us deficit\us constraints}, \texttt{coco\us zero\us deficit\us post\us inner}, \texttt{coco\us zero\us deficit\us cross\us block\us exact} & \textbf{Lean~4} + Anal. \\
+Thm.~\ref{thm:explicit_saddle}(1)--(2): $C^{1,1}$ saddle \& sharp 2D $L_H = 1-\omega^2$ & \texttt{saddle\us 2d\us monotone}, \texttt{saddle\us 2d\us sharp\us 1lip\us nonneg}, \texttt{saddle\us block\us 1lip}, \texttt{huber\us clip\us ordered}, \texttt{huber\us clip\us cocoercive}, \texttt{huber\us clip\us zero\us of\us nonpos} & \textbf{Lean~4} \\
+Thm.~\ref{thm:explicit_saddle}(3): 1D asymmetric convex & \texttt{asym\us 1d\us ordered}, \texttt{asym\us 1d\us cocoercive}, \texttt{asym\us 1d\us sign\us flip\us step} & \textbf{Lean~4} \\
+6D BM PEP, fuzz tests \& $h^{-2}$ frontier & \texttt{src/bm\us pep.py}, \texttt{src/verify\us all.py} (109/109 checks, 203 fuzz schedules) & Numerical \\
+\bottomrule
+\end{tabular}
+\caption{Transparent scope audit of the 46 substantive Lean~4 theorems across Sections~1--8 (64 total declarations including ordered-ring helpers) versus analytic real-calculus proofs and deterministic Python verification.}
+\label{tab:lean_scope}
+\end{table}
+
+\subsection{Limitations and Open Problems}
+
+Our results sharply map the nonlinear impossibility frontier for unanchored Extragradient and naturally frame three open problems:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Removing the polylogarithmic factor:} Can the $\Omega(T^{-1}(\log T)^{-3})$ lower bound in Theorems~\ref{thm:pi2_pep} and~\ref{thm:kirszbraun}(b) (and $\Omega(T^{-1}(\log T)^{-6})$ for $\Vcoco$) be tightened to a clean log-free $\Omega(T^{-1})$ barrier (matching our 6D PEP findings on the critical $h^{-2}$-tail schedule)?
+  \item \textbf{Closing the unconditional global exponent:} For arbitrary unbalanced schedules (where long steps may cluster or exhibit rapid adjacent jumps $h_{k_{j+1}} > h_{k_j}^2/C_{\mathrm{coco}}$), Theorem~\ref{thm:kirszbraun}(a) proves unconditional global lower bounds of $\Omegatilde(T^{-4/3})$ on both $\Vmono$ and $\Vcoco$, whereas Theorem~\ref{thm:kirszbraun}(b) and Corollary~\ref{cor:power_law} reach $\Omegatilde(T^{-1})$ on quadratically regular schedules and $\Omega(T^2)$ divergence on Mellin $r=1$ and Silver stepsizes. Can an unconditional global $1$-cocoercive adversary close the gap from $\Omegatilde(T^{-4/3})$ to $\Omegatilde(T^{-1})$ for arbitrary unbalanced schedules?
+  \item \textbf{Arbitrary unequal schedules $(\alpha_t, \beta_t) \in \R^{2T}$:} While Theorem~\ref{thm:linear_pj} handles all real unequal schedules linearly and Theorem~\ref{thm:explicit_saddle}(3) shows that large $\alpha_t \gg \beta_t$ fails already in 1D convex minimization, extending the global $\Omegatilde(T^{-1})$ impossibility theorem to completely arbitrary real unequal pairs $(\alpha_t, \beta_t)$ (including negative stepsizes) remains open.
+\end{enumerate}
+
+\FloatBarrier
+% ==============================================================================
+\begin{thebibliography}{10}
+
+\bibitem{altschuler2023a}
+J.~M. Altschuler and P.~A. Parrilo.
+\newblock Acceleration by stepsize hedging I: Multi-step descent and the silver stepsize schedule.
+\newblock \emph{arXiv preprint arXiv:2309.07879}, 2023.
+
+\bibitem{altschuler2023b}
+J.~M. Altschuler and P.~A. Parrilo.
+\newblock Acceleration by stepsize hedging II: Silver stepsize schedule for smooth convex optimization.
+\newblock \emph{arXiv preprint arXiv:2309.16530}, 2023.
+
+\bibitem{diakonikolas2020}
+J.~Diakonikolas.
+\newblock Halpern iteration for near-optimal and parameter-free monotone inclusion and strong solutions to variational inequalities.
+\newblock In \emph{Proceedings of the 33rd Conference on Learning Theory (COLT)}, 2020.
+
+\bibitem{golowich2020}
+N.~Golowich, S.~Pattathil, C.~Daskalakis, and A.~Ozdaglar.
+\newblock Last iterate is slower than averaged iterate in smooth convex-concave saddle point problems.
+\newblock In \emph{Proceedings of the 33rd Conference on Learning Theory (COLT)}, 2020.
+
+\bibitem{gorbunov2022}
+E.~Gorbunov, N.~Loizou, and G.~Gidel.
+\newblock Extragradient method: $O(1/k)$ last-iterate convergence for monotone variational inequalities and connections with cocoercivity.
+\newblock In \emph{Proceedings of the 25th International Conference on Artificial Intelligence and Statistics (AISTATS)}, 2022.
+
+\bibitem{grimmer2023}
+B.~Grimmer.
+\newblock Provably faster gradient descent via long steps.
+\newblock \emph{SIAM Journal on Optimization}, 34(3):2588--2608, 2024.
+
+\bibitem{grimmer2024}
+B.~Grimmer, K.~Shu, and A.~L. Wang.
+\newblock Accelerated gradient descent via long steps.
+\newblock \emph{arXiv preprint arXiv:2309.09961}, 2023.
+
+\bibitem{kirszbraun1934}
+M.~D. Kirszbraun.
+\newblock {\"U}ber die zusammenziehende und Lipschitzsche Transformationen.
+\newblock \emph{Fundamenta Mathematicae}, 22:77--108, 1934.
+
+\bibitem{korpelevich1976}
+G.~M. Korpelevich.
+\newblock The extragradient method for finding saddle points and other problems.
+\newblock \emph{Ekonomika i Matematicheskie Metody}, 12(4):747--756, 1976.
+
+\bibitem{mellin2026}
+VeloGH.
+\newblock Mellin stepsize hedging: Spectral acceleration and stability limits of unanchored Extragradient.
+\newblock Companion manuscript and repository: \url{https://github.com/VeloGH/mellin-stepsize-hedging}, 2026.
+
+\bibitem{ryu2020}
+E.~K. Ryu, A.~B. Taylor, C.~Bergeling, and P.~Giselsson.
+\newblock Operator splitting performance estimation: Tight contraction factors and optimal parameter selection.
+\newblock \emph{SIAM Journal on Optimization}, 30(3):2251--2271, 2020.
+
+\bibitem{tran2021}
+Q.~Tran-Dinh and Y.~Luo.
+\newblock Halpern-type accelerated and splitting algorithms for monotone inclusions.
+\newblock \emph{arXiv preprint arXiv:2110.08150}, 2021.
+
+\bibitem{yoon2021}
+T.~Yoon and E.~K. Ryu.
+\newblock Accelerated algorithms for smooth convex-concave minimax problems with $O(1/k^2)$ rate on squared gradient norm.
+\newblock In \emph{Proceedings of the 38th International Conference on Machine Learning (ICML)}, 2021.
+
+\end{thebibliography}
+
+\end{document}
